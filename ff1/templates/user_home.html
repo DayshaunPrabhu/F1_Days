@@ -1,0 +1,1034 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FormulaDays | Racing Dashboard</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --red: #e10600;
+            --red-light: #ff3028;
+            --bg: #090909;
+            --panel: #141414;
+            --panel-light: #1b1b1b;
+            --border: #2b2b2b;
+            --muted: #999;
+            --white: #f7f7f7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'Inter', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* TOP NAVIGATION */
+
+        .navbar {
+            height: 76px;
+            padding: 0 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(12, 12, 12, 0.96);
+            border-bottom: 1px solid #262626;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(15px);
+        }
+
+        .brand {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 31px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--red);
+        }
+
+        .brand small {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #888;
+            font-style: normal;
+            margin-top: -3px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .nav-link {
+            color: #c8c8c8;
+            font-size: 12px;
+            font-weight: 700;
+            transition: color .2s;
+        }
+
+        .nav-link:hover {
+            color: var(--red-light);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 13px;
+            border: 1px solid #303030;
+            border-radius: 6px;
+            background: #171717;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 5px;
+            display: grid;
+            place-items: center;
+            background: var(--red);
+            color: white;
+            font-weight: 900;
+            font-size: 15px;
+            object-fit: cover;
+        }
+
+        .profile-link { color: inherit; text-decoration: none; }
+        .profile-link:hover .profile { border-color: var(--red-light); }
+        .logout-form { display: inline; }
+        .footer-right button { border: 0; background: none; color: #aaa; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+        .footer-right button:hover { color: var(--red); }
+
+        .profile-info strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .profile-info span {
+            color: #929292;
+            font-size: 9px;
+        }
+
+        /* MAIN CONTENT */
+
+        .container {
+            width: min(1180px, 88%);
+            margin: 0 auto;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #777;
+            font-size: 11px;
+            margin: 32px 0 22px;
+        }
+
+        .breadcrumb span:last-child {
+            color: var(--red-light);
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            min-height: 310px;
+            padding: 45px 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            border: 1px solid #343434;
+            border-radius: 10px;
+            background:
+                radial-gradient(ellipse at 83% 50%, rgba(225, 6, 0, .18), transparent 44%),
+                linear-gradient(115deg, #191919 0%, #111 55%, #1a1010 100%);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 5px;
+            background: var(--red);
+        }
+
+        .hero::after {
+            content: "F1";
+            position: absolute;
+            right: 45px;
+            top: -53px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-style: italic;
+            font-size: 280px;
+            font-weight: 900;
+            line-height: 1;
+            color: rgba(255, 255, 255, .035);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 620px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #ff7772;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--red);
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(225, 6, 0, .8);
+        }
+
+        h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(39px, 5vw, 61px);
+            line-height: .98;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: -.5px;
+        }
+
+        h1 .username {
+            color: var(--red);
+            overflow-wrap: anywhere;
+        }
+
+        .hero-description {
+            margin-top: 18px;
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.9;
+            max-width: 470px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 45px;
+            padding: 0 21px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            transition: transform .2s, background .2s, border-color .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--red);
+            color: #fff;
+            border: 1px solid var(--red);
+        }
+
+        .btn-primary:hover {
+            background: #b90000;
+        }
+
+        .btn-outline {
+            border: 1px solid #454545;
+            background: rgba(255,255,255,.03);
+            color: #eee;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--red);
+        }
+
+        /* RACING DECORATION */
+
+        .race-art {
+            position: relative;
+            z-index: 2;
+            width: 235px;
+            min-width: 190px;
+            height: 155px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .race-circle {
+            width: 150px;
+            height: 150px;
+            border: 1px solid rgba(225, 6, 0, .45);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            position: relative;
+            box-shadow: 0 0 60px rgba(225, 6, 0, .09);
+        }
+
+        .race-circle::before {
+            content: "";
+            position: absolute;
+            inset: 13px;
+            border: 1px dashed #474747;
+            border-radius: 50%;
+            animation: rotate 18s linear infinite;
+        }
+
+        .race-circle span {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 65px;
+            font-weight: 900;
+            font-style: italic;
+            color: var(--red);
+            text-shadow: 0 0 30px rgba(225, 6, 0, .3);
+        }
+
+        .race-label {
+            position: absolute;
+            bottom: -7px;
+            background: #1b1b1b;
+            border: 1px solid #3a3a3a;
+            padding: 8px 12px;
+            color: #ddd;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 39px 0 19px;
+        }
+
+        .section-kicker {
+            color: var(--red);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .section-heading p {
+            color: #888;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        /* DASHBOARD CARDS */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .dashboard-card {
+            min-height: 255px;
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: transform .25s, border-color .25s, background .25s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            border-color: #6a2826;
+            background: #191515;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 47px;
+            height: 47px;
+            display: grid;
+            place-items: center;
+            background: rgba(225, 6, 0, .1);
+            border: 1px solid rgba(225, 6, 0, .24);
+            border-radius: 7px;
+            color: #ff403a;
+            font-size: 23px;
+        }
+
+        .card-number {
+            font-family: 'Barlow Condensed', sans-serif;
+            color: #292929;
+            font-size: 44px;
+            font-weight: 900;
+        }
+
+        .card-tag {
+            display: inline-block;
+            width: fit-content;
+            margin-top: 22px;
+            color: #ff6d67;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+        }
+
+        .dashboard-card h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-top: 7px;
+        }
+
+        .dashboard-card p {
+            color: #999;
+            font-size: 11px;
+            line-height: 1.8;
+            margin-top: 9px;
+            margin-bottom: 24px;
+        }
+
+        .card-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #2b2b2b;
+            color: #f2f2f2;
+            font-size: 11px;
+            font-weight: 800;
+            transition: color .2s;
+        }
+
+        .card-link span:last-child {
+            color: var(--red);
+            font-size: 20px;
+        }
+
+        .card-link:hover {
+            color: #ff5a54;
+        }
+
+        /* QUICK INFO STRIP */
+
+        .info-strip {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr;
+            margin-top: 24px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #111;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 20px 24px;
+        }
+
+        .info-item + .info-item {
+            border-left: 1px solid var(--border);
+        }
+
+        .info-icon {
+            color: var(--red);
+            font-size: 20px;
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .info-item span {
+            color: #858585;
+            font-size: 10px;
+        }
+
+        /* MESSAGES */
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 8px;
+            background: #151b15;
+            border: 1px solid #29452a;
+            border-left: 3px solid #4caf50;
+            border-radius: 4px;
+            color: #c6f3c8;
+            font-size: 12px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            margin-top: 50px;
+            border-top: 1px solid #252525;
+            background: #0d0d0d;
+        }
+
+        .footer-inner {
+            width: min(1180px, 88%);
+            min-height: 90px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-brand {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 21px;
+            font-style: italic;
+            font-weight: 900;
+        }
+
+        .footer-brand span {
+            color: var(--red);
+        }
+
+        .footer-inner p {
+            color: #777;
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .footer-right a {
+            color: #aaa;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .footer-right a:hover {
+            color: var(--red);
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 850px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .container {
+                width: 90%;
+            }
+
+            .hero {
+                padding: 36px 30px;
+            }
+
+            .race-art {
+                width: 170px;
+                min-width: 145px;
+            }
+
+            .race-circle {
+                width: 125px;
+                height: 125px;
+            }
+
+            .race-circle span {
+                font-size: 53px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-card:last-child {
+                grid-column: span 2;
+                min-height: 220px;
+            }
+
+            .info-strip {
+                grid-template-columns: 1fr;
+            }
+
+            .info-item + .info-item {
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+        }
+
+        @media (max-width: 580px) {
+            .navbar {
+                height: 68px;
+                padding: 0 5%;
+            }
+
+            .brand {
+                font-size: 25px;
+            }
+
+            .nav-right {
+                gap: 10px;
+            }
+
+            .nav-link {
+                display: none;
+            }
+
+            .profile {
+                padding: 6px;
+                border: none;
+                background: transparent;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .container {
+                width: 90%;
+            }
+
+            .breadcrumb {
+                margin: 23px 0 17px;
+            }
+
+            .hero {
+                min-height: auto;
+                padding: 31px 23px;
+            }
+
+            .hero::after {
+                right: -10px;
+                top: 20px;
+                font-size: 180px;
+            }
+
+            .hero-content {
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 43px;
+            }
+
+            .hero-description {
+                font-size: 12px;
+            }
+
+            .race-art {
+                display: none;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .section-heading {
+                align-items: start;
+                flex-direction: column;
+                margin-top: 31px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .dashboard-card,
+            .dashboard-card:last-child {
+                grid-column: auto;
+                min-height: 235px;
+            }
+
+            .info-item {
+                padding: 18px;
+            }
+
+            .footer-inner {
+                padding: 22px 0;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .footer-right {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+        /* Racing editorial dashboard */
+        :root { --red:#e10600; --bg:#090a0c; --panel:#14171c; --border:#30353d; --muted:#a7adb5; }
+        body { background:radial-gradient(ellipse at 82% 10%,#251011 0,transparent 34%),var(--bg); }
+        .navbar { background:rgba(9,10,12,.95); border-bottom-color:#34383f; }
+        .brand { letter-spacing:.02em; }
+        .hero { overflow:hidden; background:linear-gradient(105deg,#090a0c 8%,rgba(9,10,12,.88) 48%,rgba(9,10,12,.28)),var(--panel); }
+        .hero h1,.section-title,.dashboard-title { font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif; font-style:italic; text-transform:uppercase; letter-spacing:-.03em; }
+        .hero-description { color:#d0d3d7; }
+        .dashboard-card,.stat-card,.race-card,.panel { background:linear-gradient(145deg,#191c22,#111317); border:1px solid var(--border); border-radius:4px; box-shadow:0 14px 38px #0003; }
+        .dashboard-card:hover { border-color:#e10600; transform:translateY(-4px); }
+        .primary-btn,.btn-primary { border-radius:3px; }
+        img { object-fit:cover; }
+        @media(max-width:700px) { .hero { background-position:center; } }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="brand">
+            FORMULA<span>DAYS</span>
+            <small>YOUR RACING WORLD</small>
+        </a>
+
+        <div class="nav-right">
+            <a class="nav-link" href="{% url 'home' %}">HOME</a>
+            <a class="nav-link" href="{% url 'booking_list' %}">KARTING</a>
+            <a class="nav-link" href="{% url 'order_list' %}">SHOP</a>
+
+            <a class="profile-link" href="{% url 'profile' %}" aria-label="Edit your profile">
+                <div class="profile">
+                    {% if profile.photo %}
+                        <img class="avatar" src="{{ profile.photo.url }}" alt="">
+                    {% else %}
+                        <div class="avatar">{{ request.user.username|first|upper }}</div>
+                    {% endif %}
+                    <div class="profile-info">
+                        <strong>{{ request.user.username }}</strong>
+                        <span>
+                            {% if request.user.is_superuser %}SUPERUSER
+                            {% elif request.user.is_staff %}STAFF MEMBER
+                            {% else %}RACING MEMBER{% endif %} · EDIT PROFILE
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </nav>
+
+
+    <main class="container">
+
+        <div class="breadcrumb">
+            <span>FORMULADAYS</span>
+            <span>/</span>
+            <span>MY DASHBOARD</span>
+        </div>
+
+        <!-- SUCCESS MESSAGES -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+
+        <!-- WELCOME HERO -->
+        <section class="hero">
+            <div class="hero-content">
+
+                <div class="eyebrow">
+                    <span class="live-dot"></span>
+                    DRIVER DASHBOARD
+                </div>
+
+                <h1>
+                    WELCOME BACK,<br>
+                    <span class="username">
+                        {{ request.user.username }}.
+                    </span>
+                </h1>
+
+                <p class="hero-description">
+                    Your racing journey starts here. Manage your go-kart
+                    sessions, explore official F1 team merchandise and
+                    get ready to experience the thrill of the track.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{% url 'booking_list' %}" class="btn btn-primary">
+                        &#9654; &nbsp; MY BOOKINGS
+                    </a>
+
+                    <a href="{% url 'home' %}" class="btn btn-outline">
+                        EXPLORE FORMULADAYS &nbsp; &#8594;
+                    </a>
+                </div>
+            </div>
+
+            <div class="race-art" aria-hidden="true">
+                <div class="race-circle">
+                    <span>F1</span>
+                </div>
+                <div class="race-label">FULL THROTTLE</div>
+            </div>
+        </section>
+
+
+        <!-- DASHBOARD -->
+        <section>
+            <div class="section-heading">
+                <div>
+                    <div class="section-kicker">YOUR CONTROL CENTRE</div>
+                    <h2>YOUR RACING DASHBOARD</h2>
+                </div>
+
+                <p>Everything you need, in one place.</p>
+            </div>
+
+
+            <div class="dashboard-grid">
+
+                <!-- KARTING -->
+                <article class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">&#127950;</div>
+                        <div class="card-number">01</div>
+                    </div>
+
+                    <div class="card-tag">ON TRACK</div>
+
+                    <h3>GO-KART BOOKINGS</h3>
+
+                    <p>
+                        View your racing sessions, manage your existing
+                        bookings and get ready to hit the track.
+                    </p>
+
+                    <a href="{% url 'booking_list' %}" class="card-link">
+                        <span>MANAGE MY BOOKINGS</span>
+                        <span>&#8594;</span>
+                    </a>
+                </article>
+
+
+                <!-- SHOP -->
+                <article class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">&#128094;</div>
+                        <div class="card-number">02</div>
+                    </div>
+
+                    <div class="card-tag">OFFICIAL MERCH</div>
+
+                    <h3>F1 TEAM SHOP</h3>
+
+                    <p>
+                        Explore your T-shirt orders and show your support
+                        for your favourite Formula One team.
+                    </p>
+
+                    <a href="{% url 'order_list' %}" class="card-link">
+                        <span>VIEW MY ORDERS</span>
+                        <span>&#8594;</span>
+                    </a>
+                </article>
+
+
+                <!-- EXPLORE -->
+                <article class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">&#127937;</div>
+                        <div class="card-number">03</div>
+                    </div>
+
+                    <div class="card-tag">DISCOVER MORE</div>
+
+                    <h3>EXPLORE FORMULADAYS</h3>
+
+                    <p>
+                        Return to the main website to discover more of
+                        the FormulaDays racing experience.
+                    </p>
+
+                    <a href="{% url 'home' %}" class="card-link">
+                        <span>EXPLORE WEBSITE</span>
+                        <span>&#8594;</span>
+                    </a>
+                </article>
+
+            </div>
+        </section>
+
+
+        <!-- QUICK INFORMATION -->
+        <section class="info-strip">
+
+            <div class="info-item">
+                <div class="info-icon">&#9679;</div>
+                <div>
+                    <strong>ACCOUNT STATUS</strong>
+                    <span>Your account is active</span>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">&#127942;</div>
+                <div>
+                    <strong>YOUR RACING JOURNEY</strong>
+                    <span>Every lap starts somewhere</span>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">&#128274;</div>
+                <div>
+                    <strong>MEMBER ACCESS</strong>
+                    <span>
+                        {% if request.user.is_staff %}
+                            Staff privileges enabled
+                        {% else %}
+                            Personal dashboard
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+        </section>
+
+        {% if request.user.is_staff %}
+            <section>
+                <div class="section-heading">
+                    <div>
+                        <div class="section-kicker">MANAGEMENT</div>
+                        <h2>ADMINISTRATION</h2>
+                    </div>
+                </div>
+
+                <a href="{% url 'admin:index' %}" class="btn btn-outline">
+                    &#9881; &nbsp; OPEN DJANGO ADMIN
+                </a>
+            </section>
+        {% endif %}
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-inner">
+
+            <div>
+                <div class="footer-brand">
+                    FORMULA<span>DAYS</span>
+                </div>
+                <p>YOUR PASSION. YOUR TRACK. YOUR RACING WORLD.</p>
+            </div>
+
+            <div class="footer-right">
+                <a href="{% url 'home' %}">HOME</a>
+                <a href="{% url 'booking_list' %}">MY BOOKINGS</a>
+                <a href="{% url 'order_list' %}">MY ORDERS</a>
+                <form class="logout-form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}<button type="submit">LOG OUT &#8594;</button>
+                </form>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>

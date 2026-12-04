@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: formuladays
+    runtime: python
+    plan: starter
+    buildCommand: bash build.sh
+    startCommand: gunicorn FormulaDays.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: MEDIA_ROOT
+        value: /var/data/media
+    disk:
+      name: formuladays-profile-uploads
+      mountPath: /var/data
+      sizeGB: 1

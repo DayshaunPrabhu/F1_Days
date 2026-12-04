@@ -1,0 +1,1 @@
+"""FormulaDays Django project package."""

@@ -1,0 +1,29 @@
+
+{% extends "ff1/crud_base.html" %}
+
+{% block content %}
+<div class="eyebrow">Please confirm</div>
+
+<h1>Delete {{ item_name|title }}</h1>
+
+<div class="panel">
+    <p>Are you sure you want to delete {{ item_name }}?</p>
+
+    <p><strong>{{ item }}</strong></p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <button type="submit" class="btn danger">
+            Yes, Delete
+        </button>
+
+        <a class="btn secondary"
+           href="{% url cancel_url %}">
+            No, Go Back
+        </a>
+    </form>
+</div>
+{% endblock %}

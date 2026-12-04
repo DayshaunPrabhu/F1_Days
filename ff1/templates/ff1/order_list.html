@@ -1,0 +1,87 @@
+
+{% extends "ff1/crud_base.html" %}
+
+{% block content %}
+<div class="eyebrow">Wear your team colours</div>
+
+<h1>F1 T-Shirt Shop</h1>
+
+<p>
+    Choose your team shirt and size.
+    These are demo orders; payment is not collected.
+</p>
+
+<a class="btn" href="{% url 'order_create' %}">
+    + Buy a T-Shirt
+</a>
+
+<div class="panel">
+    {% if orders %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team</th>
+                        <th>Size</th>
+                        <th>Quantity</th>
+                        <th>Price Each</th>
+                        <th>Total</th>
+                        <th>Delivery Address</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.get_team_display }}</td>
+                        <td>{{ order.size }}</td>
+                        <td>{{ order.quantity }}</td>
+
+                        <td class="price">
+                            {{ order.unit_price }}
+                        </td>
+
+                        <td class="price">
+                            {{ order.total_price }}
+                        </td>
+
+                        <td>{{ order.delivery_address }}</td>
+
+                        <td>
+                            <span class="badge">
+                                {{ order.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a class="btn secondary"
+                               href="{% url 'order_update' order.pk %}">
+                                Edit
+                            </a>
+
+                            <a class="btn danger"
+                               href="{% url 'order_delete' order.pk %}">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "ff1/_pagination.html" %}
+
+    {% else %}
+        <div class="empty">
+            <h3>Your shop is waiting!</h3>
+            <p>You haven't placed a T-shirt order yet.</p>
+
+            <a class="btn" href="{% url 'order_create' %}">
+                Choose a Team Shirt
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

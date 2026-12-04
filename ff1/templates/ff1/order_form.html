@@ -1,0 +1,52 @@
+
+{% extends "ff1/crud_base.html" %}
+
+{% block content %}
+<div class="eyebrow">F1 merchandise</div>
+
+<h1>{{ page_title }}</h1>
+
+<p>
+    Select your team, size, quantity and delivery address.
+    This demo does not process payments.
+</p>
+
+<div class="panel">
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="field {% if field.name == 'delivery_address' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                    {% if field.name == 'team' %}
+                        <span class="helptext">
+                            Sample prices: Ferrari $45, McLaren $42,
+                            Mercedes $44, Red Bull $43, Aston Martin $40.
+                        </span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <p>
+            <button type="submit" class="btn">
+                {{ button_text }}
+            </button>
+
+            <a class="btn secondary" href="{% url 'order_list' %}">
+                Cancel
+            </a>
+        </p>
+    </form>
+</div>
+{% endblock %}

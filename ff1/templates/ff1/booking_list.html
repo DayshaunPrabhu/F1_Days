@@ -1,0 +1,88 @@
+
+{% extends "ff1/crud_base.html" %}
+
+{% block content %}
+<div class="eyebrow">Track time, your way</div>
+
+<h1>Go-Kart Bookings</h1>
+
+<p>
+    Book a session at a nearby go-kart track.
+    View, edit or delete your bookings below.
+</p>
+
+<a class="btn" href="{% url 'booking_create' %}">
+    + Book a Session
+</a>
+
+<div class="panel">
+    {% if bookings %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Track / Area</th>
+                        <th>Date & Time</th>
+                        <th>Driver Details</th>
+                        <th>Session</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>
+                            <strong>{{ booking.location }}</strong><br>
+                            {{ booking.name }}
+                        </td>
+
+                        <td>
+                            {{ booking.booking_date }}<br>
+                            {{ booking.booking_time|time:"g:i A" }}
+                        </td>
+
+                        <td>
+                            {{ booking.email }}<br>
+                            {{ booking.participants }} participant(s)
+                        </td>
+
+                        <td>
+                            {{ booking.duration_minutes }} minutes
+                        </td>
+
+                        <td>
+                            <span class="badge">{{ booking.status }}</span>
+                        </td>
+
+                        <td>
+                            <a class="btn secondary"
+                               href="{% url 'booking_update' booking.pk %}">
+                                Edit
+                            </a>
+
+                            <a class="btn danger"
+                               href="{% url 'booking_delete' booking.pk %}">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "ff1/_pagination.html" %}
+
+    {% else %}
+        <div class="empty">
+            <h3>No bookings yet</h3>
+            <p>Your go-kart bookings will appear here.</p>
+
+            <a class="btn" href="{% url 'booking_create' %}">
+                Create Your First Booking
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

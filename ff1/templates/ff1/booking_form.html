@@ -1,0 +1,48 @@
+
+{% extends "ff1/crud_base.html" %}
+
+{% block content %}
+<div class="eyebrow">Go-karting experience</div>
+
+<h1>{{ page_title }}</h1>
+
+<p>Enter your booking details below.</p>
+
+<div class="panel">
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="field {% if field.name == 'notes' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <span class="helptext">
+                            {{ field.help_text }}
+                        </span>
+                    {% endif %}
+
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <p>
+            <button class="btn" type="submit">
+                {{ button_text }}
+            </button>
+
+            <a class="btn secondary" href="{% url 'booking_list' %}">
+                Cancel
+            </a>
+        </p>
+    </form>
+</div>
+{% endblock %}

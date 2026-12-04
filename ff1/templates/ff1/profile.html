@@ -1,0 +1,41 @@
+{% extends "ff1/crud_base.html" %}
+
+{% block content %}
+<div class="eyebrow">Your account</div>
+<h1>Profile settings</h1>
+<p>Update the account details shown across FormulaDays and manage your profile photo.</p>
+
+<div class="panel profile-panel">
+    {% if profile.photo %}
+        <img class="profile-preview" src="{{ profile.photo.url }}" alt="Current profile photo">
+    {% else %}
+        <div class="profile-preview profile-placeholder" aria-label="No profile photo uploaded">
+            {{ request.user.username|first|upper }}
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {{ account_form.non_field_errors }}
+        {{ photo_form.non_field_errors }}
+        <div class="form-grid">
+            {% for field in account_form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <div class="field full">
+                <label for="{{ photo_form.photo.id_for_label }}">Profile photo</label>
+                {{ photo_form.photo }}
+                <span class="helptext">JPG or PNG. Maximum 5 MB and 4096 × 4096 pixels.</span>
+                {{ photo_form.photo.errors }}
+            </div>
+        </div>
+        <p><button class="btn" type="submit">Save profile</button>
+           <a class="btn secondary" href="{% url 'user_home' %}">Cancel</a></p>
+    </form>
+</div>
+{% endblock %}

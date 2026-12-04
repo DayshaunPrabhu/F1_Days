@@ -1,0 +1,5683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>F1 Racing Management System</title>
+
+<style>
+
+/* =========================================================
+   GLOBAL SETTINGS
+========================================================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    scroll-behavior:smooth;
+}
+
+:root{
+    --red:#e10600;
+    --dark:#050505;
+    --dark2:#0b0b0b;
+    --dark3:#111111;
+    --white:#ffffff;
+    --grey:#aaaaaa;
+    --gold:#ffd700;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#050505;
+    color:white;
+    overflow-x:hidden;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+button{
+    font-family:inherit;
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#050505;
+}
+
+::-webkit-scrollbar-thumb{
+    background:var(--red);
+    border-radius:20px;
+}
+
+/* =========================================================
+   LOADER
+========================================================= */
+
+#loader{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:#000;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+.loader-logo{
+    font-size:70px;
+    font-weight:1000;
+    font-style:italic;
+    color:white;
+    letter-spacing:-5px;
+}
+
+.loader-logo span{
+    color:var(--red);
+}
+
+.loader-line{
+    width:260px;
+    height:4px;
+    background:#222;
+    margin-top:25px;
+    overflow:hidden;
+}
+
+.loader-line::after{
+    content:"";
+    display:block;
+    width:50%;
+    height:100%;
+    background:var(--red);
+    animation:loading 1.2s infinite;
+}
+
+@keyframes loading{
+    0%{transform:translateX(-100%)}
+    100%{transform:translateX(300%)}
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+nav{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:80px;
+    z-index:5000;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(15px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.logo{
+    font-size:28px;
+    font-weight:1000;
+    font-style:italic;
+    letter-spacing:-2px;
+}
+
+.logo span{
+    color:var(--red);
+}
+
+.nav-links{
+    display:flex;
+    gap:25px;
+    list-style:none;
+}
+
+.nav-links a{
+    color:#ddd;
+    font-size:13px;
+    font-weight:bold;
+    text-transform:uppercase;
+    transition:.3s;
+    cursor:pointer;
+}
+
+.nav-links a:hover{
+    color:var(--red);
+}
+
+.nav-actions{
+    display:flex;
+    gap:10px;
+}
+
+.nav-btn{
+    padding:10px 18px;
+    border-radius:4px;
+    border:1px solid var(--red);
+    background:transparent;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.nav-btn:hover{
+    background:var(--red);
+}
+
+.menu-btn{
+    display:none;
+    font-size:25px;
+    cursor:pointer;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero{
+    height:100vh;
+    min-height:700px;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+}
+
+.hero-slide{
+    position:absolute;
+    inset:0;
+    background-size:cover;
+    background-position:center;
+    opacity:0;
+    transition:opacity 1.5s ease;
+}
+
+.hero-slide.active{
+    opacity:1;
+}
+
+.hero-slide::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+        linear-gradient(90deg,#000 0%,rgba(0,0,0,.75) 30%,rgba(0,0,0,.2) 70%,#000 100%),
+        linear-gradient(0deg,#050505 0%,transparent 40%);
+}
+
+.hero-content{
+    position:relative;
+    z-index:10;
+    max-width:850px;
+    padding-left:7%;
+    padding-top:70px;
+}
+
+.hero-tag{
+    display:inline-block;
+    padding:8px 15px;
+    border-left:4px solid var(--red);
+    background:rgba(225,6,0,.12);
+    color:#fff;
+    letter-spacing:3px;
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.hero h1{
+    font-size:clamp(55px,8vw,110px);
+    line-height:.85;
+    text-transform:uppercase;
+    font-style:italic;
+    font-weight:1000;
+    letter-spacing:-5px;
+}
+
+.hero h1 span{
+    color:var(--red);
+}
+
+.hero p{
+    margin-top:30px;
+    max-width:650px;
+    color:#ccc;
+    line-height:1.7;
+    font-size:16px;
+}
+
+.hero-buttons{
+    display:flex;
+    gap:15px;
+    margin-top:35px;
+    flex-wrap:wrap;
+}
+
+.primary-btn,
+.secondary-btn{
+    padding:15px 28px;
+    border:none;
+    cursor:pointer;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    transition:.3s;
+}
+
+.primary-btn{
+    background:var(--red);
+    color:white;
+    box-shadow:0 0 25px rgba(225,6,0,.35);
+}
+
+.primary-btn:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 40px rgba(225,6,0,.55);
+}
+
+.secondary-btn{
+    background:rgba(255,255,255,.08);
+    color:white;
+    border:1px solid rgba(255,255,255,.3);
+}
+
+.secondary-btn:hover{
+    background:white;
+    color:#000;
+}
+
+.hero-dots{
+    position:absolute;
+    bottom:40px;
+    left:7%;
+    z-index:20;
+    display:flex;
+    gap:10px;
+}
+
+.hero-dot{
+    width:35px;
+    height:4px;
+    background:#555;
+    cursor:pointer;
+}
+
+.hero-dot.active{
+    background:var(--red);
+}
+
+/* =========================================================
+   SECTIONS
+========================================================= */
+
+section{
+    padding:100px 6%;
+    position:relative;
+}
+
+.section-header{
+    margin-bottom:50px;
+}
+
+.section-label{
+    color:var(--red);
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    margin-bottom:12px;
+}
+
+.section-title{
+    font-size:clamp(35px,5vw,65px);
+    font-weight:1000;
+    text-transform:uppercase;
+    font-style:italic;
+}
+
+.section-title span{
+    color:var(--red);
+}
+
+.section-description{
+    max-width:700px;
+    color:#999;
+    line-height:1.7;
+    margin-top:15px;
+}
+
+/* =========================================================
+   STATS
+========================================================= */
+
+.stats{
+    background:#090909;
+    border-top:1px solid #222;
+    border-bottom:1px solid #222;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    padding:35px 6%;
+}
+
+.stat{
+    text-align:center;
+    border-right:1px solid #222;
+}
+
+.stat:last-child{
+    border-right:none;
+}
+
+.stat h2{
+    color:var(--red);
+    font-size:40px;
+    font-weight:1000;
+}
+
+.stat p{
+    color:#888;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-top:5px;
+}
+
+/* =========================================================
+   NEXT RACE
+========================================================= */
+
+.next-race{
+    background:
+        radial-gradient(circle at 80% 20%,rgba(225,6,0,.2),transparent 30%),
+        #080808;
+}
+
+.next-race-card{
+    background:linear-gradient(135deg,#111,#070707);
+    border:1px solid #292929;
+    border-left:5px solid var(--red);
+    padding:45px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    position:relative;
+    overflow:hidden;
+}
+
+.next-race-card::after{
+    content:"F1";
+    position:absolute;
+    right:-30px;
+    bottom:-100px;
+    font-size:300px;
+    font-weight:1000;
+    color:rgba(255,255,255,.025);
+    font-style:italic;
+}
+
+.race-round{
+    color:var(--red);
+    font-weight:bold;
+    letter-spacing:3px;
+}
+
+.next-race-card h2{
+    font-size:55px;
+    margin:15px 0;
+    font-style:italic;
+}
+
+.race-info{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.info-box{
+    background:#151515;
+    padding:20px;
+    border:1px solid #292929;
+}
+
+.info-box small{
+    color:#777;
+    display:block;
+    margin-bottom:8px;
+}
+
+.info-box strong{
+    font-size:18px;
+}
+
+/* =========================================================
+   TEAM CARDS
+========================================================= */
+
+.team-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+}
+
+.team-card{
+    min-height:300px;
+    background:#0c0c0c;
+    border:1px solid #252525;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+    transition:.4s;
+}
+
+.team-card:hover{
+    transform:translateY(-10px);
+    border-color:var(--red);
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+}
+
+.team-card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(0deg,#000,transparent 70%);
+}
+
+.team-card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    position:absolute;
+    inset:0;
+    opacity:.75;
+    transition:.5s;
+}
+
+.team-card:hover img{
+    transform:scale(1.08);
+    opacity:1;
+}
+
+.team-info{
+    position:absolute;
+    z-index:5;
+    bottom:0;
+    left:0;
+    padding:25px;
+}
+
+.team-info small{
+    color:var(--red);
+    font-weight:bold;
+}
+
+.team-info h3{
+    font-size:27px;
+    margin:7px 0;
+}
+
+.team-info p{
+    color:#aaa;
+    font-size:13px;
+}
+
+/* =========================================================
+   DRIVER GRID
+========================================================= */
+
+.driver-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.driver-card{
+    background:#0c0c0c;
+    border:1px solid #252525;
+    overflow:hidden;
+    cursor:pointer;
+    transition:.35s;
+    position:relative;
+}
+
+.driver-card:hover{
+    transform:translateY(-8px);
+    border-color:var(--red);
+    box-shadow:0 15px 40px rgba(225,6,0,.18);
+}
+
+.driver-photo{
+    height:310px;
+    overflow:hidden;
+    background:#171717;
+}
+
+.driver-photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center 18%;
+    transition:.5s;
+}
+
+.driver-card:hover .driver-photo img{
+    transform:scale(1.06);
+}
+
+.driver-number{
+    position:absolute;
+    top:12px;
+    right:12px;
+    font-size:40px;
+    font-weight:1000;
+    font-style:italic;
+    color:rgba(255,255,255,.8);
+}
+
+.driver-info{
+    padding:20px;
+}
+
+.driver-info small{
+    color:var(--red);
+    text-transform:uppercase;
+    font-weight:bold;
+    font-size:10px;
+    letter-spacing:2px;
+}
+
+.driver-info h3{
+    font-size:23px;
+    margin-top:7px;
+}
+
+.driver-info p{
+    color:#777;
+    margin-top:7px;
+    font-size:13px;
+}
+
+/* =========================================================
+   CAR SHOWCASE
+========================================================= */
+
+.car-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.car-card{
+    height:330px;
+    position:relative;
+    overflow:hidden;
+    border:1px solid #222;
+    cursor:pointer;
+    background:#111;
+}
+
+.car-card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:.5s;
+}
+
+.car-card:hover img{
+    transform:scale(1.08);
+}
+
+.car-card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(0deg,#000,transparent 65%);
+}
+
+.car-info{
+    position:absolute;
+    bottom:0;
+    left:0;
+    z-index:3;
+    padding:25px;
+}
+
+.car-info h3{
+    font-size:27px;
+    font-style:italic;
+}
+
+.car-info span{
+    color:var(--red);
+    font-size:12px;
+}
+
+/* =========================================================
+   CALENDAR
+========================================================= */
+
+.calendar{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.race-card{
+    background:#0c0c0c;
+    border:1px solid #222;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.race-card:hover{
+    background:#151515;
+    border-color:var(--red);
+    transform:translateX(5px);
+}
+
+.race-round-number{
+    font-size:30px;
+    font-weight:1000;
+    color:var(--red);
+}
+
+.race-card h4{
+    font-size:16px;
+}
+
+.race-card p{
+    color:#777;
+    font-size:12px;
+    margin-top:5px;
+}
+
+/* =========================================================
+   STANDINGS
+========================================================= */
+
+.standings-table{
+    width:100%;
+    border-collapse:collapse;
+    background:#0b0b0b;
+}
+
+.standings-table th{
+    text-align:left;
+    padding:18px;
+    background:var(--red);
+    color:white;
+    font-size:12px;
+    text-transform:uppercase;
+}
+
+.standings-table td{
+    padding:18px;
+    border-bottom:1px solid #222;
+}
+
+.standings-table tr:hover{
+    background:#151515;
+}
+
+.position{
+    color:var(--red);
+    font-weight:bold;
+}
+
+.points{
+    font-weight:1000;
+}
+
+/* =========================================================
+   TECHNOLOGY
+========================================================= */
+
+.tech-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.tech-card{
+    background:#0c0c0c;
+    border:1px solid #222;
+    padding:35px 25px;
+    transition:.3s;
+    cursor:pointer;
+}
+
+.tech-card:hover{
+    border-color:var(--red);
+    transform:translateY(-8px);
+}
+
+.tech-icon{
+    font-size:40px;
+    margin-bottom:20px;
+}
+
+.tech-card h3{
+    margin-bottom:12px;
+}
+
+.tech-card p{
+    color:#888;
+    line-height:1.6;
+    font-size:14px;
+}
+
+/* =========================================================
+   MANAGEMENT
+========================================================= */
+
+.management-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.management-card{
+    background:#0d0d0d;
+    border:1px solid #242424;
+    padding:30px;
+    text-align:center;
+    transition:.3s;
+}
+
+.management-card:hover{
+    transform:translateY(-8px);
+    border-color:var(--red);
+}
+
+.manager-avatar{
+    width:90px;
+    height:90px;
+    margin:auto;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#e10600,#550000);
+    font-size:28px;
+    font-weight:1000;
+}
+
+.management-card h3{
+    margin-top:20px;
+}
+
+.management-card p{
+    color:#888;
+    font-size:13px;
+    margin-top:8px;
+}
+
+/* =========================================================
+   HISTORY
+========================================================= */
+
+.timeline{
+    border-left:3px solid var(--red);
+    margin-left:20px;
+    padding-left:40px;
+}
+
+.timeline-item{
+    position:relative;
+    margin-bottom:50px;
+}
+
+.timeline-item::before{
+    content:"";
+    position:absolute;
+    width:14px;
+    height:14px;
+    border-radius:50%;
+    background:var(--red);
+    left:-49px;
+    top:5px;
+    box-shadow:0 0 15px var(--red);
+}
+
+.timeline-year{
+    color:var(--red);
+    font-weight:1000;
+    font-size:20px;
+}
+
+.timeline-item h3{
+    margin:8px 0;
+    font-size:25px;
+}
+
+.timeline-item p{
+    color:#888;
+    line-height:1.7;
+    max-width:800px;
+}
+
+/* =========================================================
+   FEATURE CARDS / PORTALS
+========================================================= */
+
+.portal-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.portal-card{
+    background:
+        linear-gradient(145deg,rgba(225,6,0,.12),transparent),
+        #0d0d0d;
+    border:1px solid #292929;
+    padding:35px;
+    min-height:210px;
+    cursor:pointer;
+    transition:.4s;
+}
+
+.portal-card:hover{
+    border-color:var(--red);
+    transform:translateY(-10px);
+    box-shadow:0 20px 50px rgba(225,6,0,.12);
+}
+
+.portal-card .icon{
+    font-size:40px;
+}
+
+.portal-card h3{
+    margin-top:20px;
+    font-size:21px;
+}
+
+.portal-card p{
+    color:#777;
+    line-height:1.5;
+    margin-top:10px;
+}
+
+/* =========================================================
+   CTA
+========================================================= */
+
+.cta{
+    background:
+        linear-gradient(90deg,rgba(225,6,0,.9),rgba(120,0,0,.75)),
+        #e10600;
+    text-align:center;
+}
+
+.cta h2{
+    font-size:clamp(40px,6vw,80px);
+    font-style:italic;
+    font-weight:1000;
+}
+
+.cta p{
+    margin:15px auto 30px;
+    max-width:650px;
+    line-height:1.7;
+}
+
+.cta button{
+    background:#fff;
+    color:#000;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+footer{
+    background:#030303;
+    padding:70px 6% 25px;
+    border-top:1px solid #222;
+}
+
+.footer-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr 1fr;
+    gap:50px;
+}
+
+.footer-brand p{
+    color:#777;
+    line-height:1.7;
+    margin-top:15px;
+    max-width:400px;
+}
+
+footer h4{
+    margin-bottom:20px;
+}
+
+footer ul{
+    list-style:none;
+}
+
+footer li{
+    color:#777;
+    margin-bottom:12px;
+    cursor:pointer;
+}
+
+footer li:hover{
+    color:var(--red);
+}
+
+.footer-bottom{
+    margin-top:50px;
+    padding-top:25px;
+    border-top:1px solid #222;
+    color:#666;
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+}
+
+/* =========================================================
+   MODALS
+========================================================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:9000;
+    background:rgba(0,0,0,.88);
+    backdrop-filter:blur(15px);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.modal.active{
+    display:flex;
+}
+
+.modal-box{
+    width:min(950px,100%);
+    max-height:90vh;
+    overflow:auto;
+    background:#0c0c0c;
+    border:1px solid #333;
+    position:relative;
+    box-shadow:0 30px 100px #000;
+}
+
+.close{
+    position:absolute;
+    top:15px;
+    right:20px;
+    font-size:30px;
+    cursor:pointer;
+    z-index:5;
+}
+
+.modal-content{
+    padding:45px;
+}
+
+.modal-content h2{
+    font-size:45px;
+    font-style:italic;
+    color:var(--red);
+}
+
+.modal-content p{
+    color:#aaa;
+    line-height:1.7;
+    margin-top:15px;
+}
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+.login-modal{
+    background:
+        linear-gradient(90deg,rgba(0,0,0,.95),rgba(0,0,0,.65)),
+        url("https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250543695.webp")
+        center/cover;
+}
+
+.login-box{
+    width:min(1050px,100%);
+    min-height:620px;
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    background:rgba(8,8,8,.92);
+    border:1px solid #333;
+    box-shadow:0 0 100px rgba(225,6,0,.2);
+}
+
+.login-visual{
+    position:relative;
+    overflow:hidden;
+    padding:50px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    background:
+        linear-gradient(0deg,#000,transparent),
+        url("https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250278523.webp")
+        center/cover;
+}
+
+.login-visual h2{
+    font-size:60px;
+    font-style:italic;
+    font-weight:1000;
+}
+
+.login-visual span{
+    color:var(--red);
+}
+
+.login-visual p{
+    color:#aaa;
+    max-width:450px;
+    margin-top:15px;
+    line-height:1.6;
+}
+
+.login-form{
+    padding:55px 45px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.login-form h2{
+    font-size:38px;
+    margin-bottom:10px;
+}
+
+.login-form > p{
+    color:#777;
+    margin-bottom:30px;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+.input-group label{
+    display:block;
+    color:#aaa;
+    font-size:12px;
+    margin-bottom:8px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.input-group input{
+    width:100%;
+    padding:15px;
+    background:#151515;
+    border:1px solid #333;
+    color:white;
+    outline:none;
+}
+
+.input-group input:focus{
+    border-color:var(--red);
+    box-shadow:0 0 15px rgba(225,6,0,.15);
+}
+
+.password-row{
+    position:relative;
+}
+
+.password-toggle{
+    position:absolute;
+    right:15px;
+    top:14px;
+    color:#777;
+    cursor:pointer;
+}
+
+.login-error{
+    color:#ff5555;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+.login-success{
+    color:#52e878;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+/* =========================================================
+   CHATBOT
+========================================================= */
+
+.chat-button{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    z-index:7000;
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    border:none;
+    background:var(--red);
+    color:white;
+    font-size:25px;
+    cursor:pointer;
+    box-shadow:0 0 30px rgba(225,6,0,.5);
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    0%,100%{box-shadow:0 0 20px rgba(225,6,0,.4)}
+    50%{box-shadow:0 0 40px rgba(225,6,0,.8)}
+}
+
+.chat-box{
+    position:fixed;
+    right:25px;
+    bottom:105px;
+    z-index:7000;
+    width:350px;
+    height:500px;
+    background:#0b0b0b;
+    border:1px solid #333;
+    box-shadow:0 20px 60px #000;
+    display:none;
+    flex-direction:column;
+}
+
+.chat-box.active{
+    display:flex;
+}
+
+.chat-header{
+    padding:18px;
+    background:var(--red);
+    font-weight:bold;
+}
+
+.chat-messages{
+    flex:1;
+    padding:15px;
+    overflow:auto;
+}
+
+.message{
+    margin-bottom:12px;
+    padding:10px 12px;
+    border-radius:5px;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.bot{
+    background:#191919;
+    color:#ddd;
+}
+
+.user{
+    background:var(--red);
+    margin-left:30px;
+}
+
+.chat-input{
+    display:flex;
+    border-top:1px solid #292929;
+}
+
+.chat-input input{
+    flex:1;
+    background:#111;
+    color:white;
+    border:none;
+    outline:none;
+    padding:15px;
+}
+
+.chat-input button{
+    background:var(--red);
+    color:white;
+    border:none;
+    padding:0 18px;
+    cursor:pointer;
+}
+
+/* =========================================================
+   INTERNAL PORTAL
+========================================================= */
+
+.portal{
+    position:fixed;
+    inset:0;
+    z-index:8500;
+    background:#050505;
+    display:none;
+    overflow:auto;
+}
+
+.portal.active{
+    display:block;
+}
+
+.portal-nav{
+    position:sticky;
+    top:0;
+    z-index:10;
+    height:75px;
+    background:rgba(0,0,0,.9);
+    backdrop-filter:blur(15px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+    border-bottom:1px solid #222;
+}
+
+.portal-content{
+    padding:80px 7%;
+}
+
+.portal-content h1{
+    font-size:70px;
+    font-style:italic;
+    text-transform:uppercase;
+}
+
+.portal-content h1 span{
+    color:var(--red);
+}
+
+.portal-content p{
+    color:#888;
+    line-height:1.7;
+    max-width:800px;
+    margin-top:20px;
+}
+
+.portal-cards{
+    margin-top:50px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.portal-info-card{
+    background:#0d0d0d;
+    border:1px solid #252525;
+    padding:30px;
+}
+
+.portal-info-card h3{
+    color:var(--red);
+    margin-bottom:12px;
+}
+
+.portal-info-card p{
+    margin:0;
+}
+
+/* =========================================================
+   NOTIFICATION
+========================================================= */
+
+.toast{
+    position:fixed;
+    top:100px;
+    right:25px;
+    z-index:10000;
+    background:#111;
+    border-left:4px solid var(--red);
+    padding:18px 25px;
+    transform:translateX(150%);
+    transition:.4s;
+    box-shadow:0 10px 30px #000;
+}
+
+.toast.show{
+    transform:translateX(0);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media(max-width:1100px){
+
+    .driver-grid{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+    .team-grid,
+    .car-grid,
+    .calendar{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .tech-grid,
+    .management-grid,
+    .portal-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+}
+
+@media(max-width:800px){
+
+    .nav-links,
+    .nav-actions{
+        display:none;
+    }
+
+    .menu-btn{
+        display:block;
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+        gap:25px;
+    }
+
+    .stat{
+        border-right:none;
+    }
+
+    .next-race-card{
+        grid-template-columns:1fr;
+    }
+
+    .driver-grid,
+    .team-grid,
+    .car-grid,
+    .calendar,
+    .tech-grid,
+    .management-grid,
+    .portal-grid{
+        grid-template-columns:1fr;
+    }
+
+    .footer-grid{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .login-box{
+        grid-template-columns:1fr;
+    }
+
+    .login-visual{
+        min-height:300px;
+    }
+
+    .hero h1{
+        letter-spacing:-2px;
+    }
+
+}
+
+@media(max-width:500px){
+
+    section{
+        padding:70px 5%;
+    }
+
+    .hero-content{
+        padding-left:5%;
+        padding-right:5%;
+    }
+
+    .hero h1{
+        font-size:52px;
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .footer-grid{
+        grid-template-columns:1fr;
+    }
+
+    .footer-bottom{
+        flex-direction:column;
+        gap:10px;
+    }
+
+    .chat-box{
+        right:10px;
+        width:calc(100% - 20px);
+    }
+
+    .login-form{
+        padding:35px 25px;
+    }
+
+}
+
+
+/* =========================================================
+   FORMULADAYS HOMEPAGE REFRESH
+   Keeps the existing sections and features, with a cleaner
+   navigation, tighter cards and responsive spacing.
+========================================================= */
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+nav.fd-nav {
+    height: 76px;
+    padding: 0 3.5%;
+    gap: 18px;
+    background: rgba(8, 8, 8, .94);
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    box-sizing: border-box;
+}
+
+.fd-logo {
+    flex: 0 0 auto;
+    color: #fff;
+    text-decoration: none;
+    font-size: 21px;
+    line-height: 1;
+    letter-spacing: 1.5px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.fd-logo span { color: var(--red, #e10600); }
+
+.fd-nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(9px, 1.25vw, 20px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.fd-nav-links a {
+    color: #eee;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.fd-nav-links a:hover { color: var(--red, #e10600); }
+
+.fd-nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+.fd-logout-form { margin: 0; }
+.fd-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 0 12px;
+    border: 1px solid #555;
+    border-radius: 3px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+.fd-nav-pill:hover {
+    background: var(--red, #e10600);
+    border-color: var(--red, #e10600);
+}
+.fd-shop-pill {
+    background: var(--red, #e10600);
+    border-color: var(--red, #e10600);
+}
+.fd-welcome {
+    color: #ddd;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.fd-welcome strong { color: #fff; }
+.fd-menu-toggle {
+    display: none;
+    color: #fff;
+    background: transparent;
+    border: 1px solid #444;
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.hero { min-height: 590px; height: 82vh; }
+.hero-content { padding-top: 65px; }
+.hero h1 { line-height: .98; }
+.driver-photo { height: 225px; }
+.car-card { height: 275px; }
+.driver-card, .team-card, .race-card { min-width: 0; }
+section { scroll-margin-top: 86px; }
+
+@media (max-width: 1250px) {
+    nav.fd-nav { padding: 0 2%; gap: 12px; }
+    .fd-logo { font-size: 18px; }
+    .fd-nav-links { gap: 10px; }
+    .fd-nav-links a { font-size: 10px; }
+    .fd-nav-pill { padding: 0 9px; font-size: 9px; }
+    .fd-welcome { display: none; }
+}
+
+@media (max-width: 980px) {
+    nav.fd-nav { height: 70px; }
+    .fd-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+    .fd-nav-links {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        padding: 14px 5% 20px;
+        background: rgba(8,8,8,.98);
+        border-bottom: 1px solid #333;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+    .fd-nav-links.fd-nav-open { display: flex; }
+    .fd-nav-links li { border-bottom: 1px solid #222; }
+    .fd-nav-links a { display: block; padding: 12px 0; font-size: 12px; }
+    .fd-nav-actions { margin-left: auto; }
+    .hero { height: 76vh; min-height: 540px; }
+}
+
+@media (max-width: 600px) {
+    nav.fd-nav { padding: 0 4%; gap: 8px; }
+    .fd-logo { font-size: 16px; letter-spacing: .5px; }
+    .fd-nav-actions { gap: 5px; }
+    .fd-nav-pill { min-height: 31px; padding: 0 7px; font-size: 8px; }
+    .fd-nav-actions .fd-nav-pill:not(.fd-shop-pill) { display: none; }
+    .hero { height: 70vh; min-height: 500px; }
+    .hero-content { padding: 60px 6% 0; }
+    .driver-photo { height: 190px; }
+    .car-card { height: 230px; }
+}
+
+
+.fd-hero-welcome {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 8px 12px;
+    background: rgba(0,0,0,.55);
+    border-left: 3px solid var(--red, #e10600);
+    color: #f1f1f1;
+    font-size: 13px;
+    letter-spacing: .3px;
+}
+.fd-hero-welcome strong { color: #fff; }
+
+/* FormulaDays editorial refresh */
+:root { --red:#e10600; --ink:#08090b; --surface:#111317; --surface-2:#191c21; --line:rgba(255,255,255,.12); --muted:#a6abb2; }
+body { background:var(--ink); color:#f7f7f7; font-family:Inter,Arial,sans-serif; }
+nav.fd-nav { background:rgba(8,9,11,.94); border-bottom:1px solid var(--line); box-shadow:0 10px 35px #0005; }
+.fd-logo { letter-spacing:.04em; }
+.fd-nav-links a { font-size:10px; letter-spacing:.08em; }
+.hero { min-height:660px; height:min(88vh,900px); }
+.hero-slide::after { background:linear-gradient(90deg,rgba(5,6,8,.94),rgba(5,6,8,.66) 43%,rgba(5,6,8,.08) 100%),linear-gradient(0deg,#08090b 0%,transparent 36%); }
+.hero-tag { border-left:3px solid var(--red); background:rgba(225,6,0,.16); letter-spacing:.18em; }
+.hero h1,.section-title { font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif; font-style:italic; letter-spacing:-.035em; }
+.hero p { max-width:560px; color:#d0d2d5; }
+section { padding:clamp(68px,8vw,112px) max(5%,calc((100% - 1440px)/2)); }
+.section-header { max-width:760px; }
+.section-label { letter-spacing:.2em; }
+.stats { background:#101216; border-color:var(--line); }
+.stat h2 { font-family:'Barlow Condensed','Arial Narrow',sans-serif; }
+.next-race-card { background:linear-gradient(120deg,#17191e,#0d0f12); border:1px solid var(--line); border-left:4px solid var(--red); box-shadow:0 25px 70px #0004; }
+.team-grid,.driver-grid,.car-grid,.calendar,.tech-grid,.management-grid,.portal-grid { gap:18px; }
+.team-card,.driver-card,.car-card { border:1px solid rgba(255,255,255,.13); background:#111317; box-shadow:0 10px 30px #0003; }
+.team-card { min-height:320px; }
+.team-card::after { background:linear-gradient(0deg,rgba(5,6,8,.97),rgba(5,6,8,.16) 68%,rgba(5,6,8,.04)); }
+.team-card img { opacity:.86; object-position:center 40%; }
+.driver-card { border-radius:3px; }
+.driver-photo { height:clamp(230px,25vw,320px); background:linear-gradient(145deg,#20242a,#101216); }
+.driver-photo img { object-position:center 16%; filter:saturate(.9); }
+.driver-info { border-top:2px solid var(--red); background:linear-gradient(140deg,#16191e,#101216); }
+.driver-info small { letter-spacing:.16em; }
+.driver-number { text-shadow:0 2px 15px #000; font-family:'Barlow Condensed','Arial Narrow',sans-serif; }
+.car-card { height:clamp(250px,29vw,370px); }
+.car-card img { object-position:center; filter:saturate(.9); }
+.car-info { right:0; padding:26px; }
+.race-card,.tech-card,.management-card,.portal-card { background:linear-gradient(145deg,#171a20,#101216); border-color:var(--line); }
+.race-card { border-left:3px solid transparent; }
+.race-card:hover { border-left-color:var(--red); }
+.standings-table { border:1px solid var(--line); }
+.standings-table th { background:#181b20; letter-spacing:.1em; }
+.standings-table td { border-color:var(--line); }
+.primary-btn,.nav-btn,.fd-nav-pill { border-radius:3px; }
+.primary-btn { background:var(--red); }
+.modal-box { border-color:var(--line); background:#111317; }
+.chat-button { width:58px; height:58px; right:26px; bottom:24px; border:0; box-shadow:0 12px 36px #e1060055; font-size:23px; }
+.chat-box { width:min(390px,calc(100vw - 28px)); right:26px; bottom:94px; border:1px solid var(--line); border-radius:8px; background:#101216; box-shadow:0 24px 80px #000a; overflow:hidden; }
+.chat-header { padding:17px 18px; background:linear-gradient(100deg,#d90600,#890700); font-size:14px; letter-spacing:.02em; }
+.chat-messages { padding:16px; gap:10px; }
+.message { max-width:88%; border:1px solid var(--line); border-radius:12px 12px 12px 3px; line-height:1.55; }
+.message.user { border-radius:12px 12px 3px 12px; background:#292d34; }
+.chat-input { border-top:1px solid var(--line); padding:12px; gap:8px; }
+.chat-input input { border:1px solid #343942; border-radius:4px; background:#090a0c; }
+.chat-input button { min-width:44px; border-radius:4px; }
+.chat-prompts { display:flex; flex-wrap:wrap; gap:7px; padding:0 16px 14px; }
+.chat-prompts button { border:1px solid #3a3f47; border-radius:20px; padding:7px 10px; background:#191c21; color:#e8e9eb; font:600 11px Inter,Arial,sans-serif; cursor:pointer; }
+.chat-prompts button:hover { border-color:var(--red); color:#fff; }
+footer { background:#07080a; }
+@media (max-width:800px) { .hero { min-height:590px; } .team-card { min-height:280px; } .chat-button { right:16px; bottom:16px; } .chat-box { right:14px; bottom:84px; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
+</style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     LOADER
+===================================================== -->
+
+<div id="loader">
+
+    <div class="loader-logo">
+        F<span>1</span>
+    </div>
+
+    <div class="loader-line"></div>
+
+    <p style="margin-top:15px;color:#777;">
+        LOADING RACING MANAGEMENT SYSTEM
+    </p>
+
+</div>
+
+
+<!-- =====================================================
+     NAVIGATION
+===================================================== -->
+
+<nav class="fd-nav">
+
+    <a class="fd-logo" href="#home" aria-label="FormulaDays home">
+        FORMULA<span>DAYS</span>
+    </a>
+
+    <ul class="fd-nav-links">
+        <li><a onclick="scrollToSection('home')">Home</a></li>
+        <li><a onclick="scrollToSection('teams')">Teams</a></li>
+        <li><a onclick="scrollToSection('drivers')">Drivers</a></li>
+        <li><a onclick="scrollToSection('cars')">Cars</a></li>
+        <li><a onclick="scrollToSection('races')">Races</a></li>
+        <li><a onclick="scrollToSection('standings')">Standings</a></li>
+        <li><a onclick="openPortal('technology')">Technology</a></li>
+    </ul>
+
+    <div class="fd-nav-actions">
+        <a class="fd-nav-pill" href="{% url 'booking_list' %}">Go-Kart</a>
+        <a class="fd-nav-pill fd-shop-pill" href="{% url 'order_list' %}">F1 T-Shirts</a>
+        {% if user.is_authenticated %}
+            <span class="fd-welcome">Welcome, <strong>{{ user.username }}</strong></span>
+            <a class="fd-nav-pill" href="{% url 'profile' %}">My Profile</a>
+            <form class="fd-logout-form" method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="fd-nav-pill" type="submit">Logout</button>
+            </form>
+        {% else %}
+            <button class="fd-nav-pill" type="button" onclick="openLogin()">Login</button>
+            <button class="fd-nav-pill fd-shop-pill" type="button" onclick="openRegister()">Register</button>
+        {% endif %}
+    </div>
+
+    <button class="fd-menu-toggle" type="button" aria-label="Toggle navigation"
+        onclick="document.querySelector('.fd-nav-links').classList.toggle('fd-nav-open')">☰</button>
+
+</nav>
+
+
+<!-- =====================================================
+     HERO
+===================================================== -->
+
+<section class="hero" id="home">
+
+    <div class="hero-slide active"
+         style="background-image:url('https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250543695.webp');">
+    </div>
+
+    <div class="hero-slide"
+         style="background-image:url('https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250278523.webp');">
+    </div>
+
+    <div class="hero-slide"
+         style="background-image:url('https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250543695.webp');">
+    </div>
+
+    <div class="hero-slide"
+         style="background-image:url('https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249924227.webp');">
+    </div>
+
+    <div class="hero-slide"
+         style="background-image:url('https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249926567.webp');">
+    </div>
+
+
+    <div class="hero-content">
+        {% if user.is_authenticated %}
+        <div class="fd-hero-welcome">Welcome, <strong>{{ user.username }}</strong></div>
+        {% endif %}
+
+
+        <div class="hero-tag">
+            FIA FORMULA ONE WORLD CHAMPIONSHIP
+        </div>
+
+        <h1>
+            FEEL<br>
+            THE <span>SPEED</span>
+        </h1>
+
+        <p>
+            Welcome to the Formula 1 Racing Management System —
+            an interactive digital platform for exploring teams,
+            drivers, race weekends, championship standings,
+            racing technology and the world of Formula 1.
+        </p>
+
+        <div class="hero-buttons">
+
+            <button class="primary-btn"
+                    onclick="scrollToSection('teams')">
+                Explore F1
+            </button>
+
+            <button class="secondary-btn"
+                    onclick="openLogin()">
+                Enter Management
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="hero-dots">
+
+        <div class="hero-dot active" onclick="changeSlide(0)"></div>
+
+        <div class="hero-dot" onclick="changeSlide(1)"></div>
+
+        <div class="hero-dot" onclick="changeSlide(2)"></div>
+
+        <div class="hero-dot" onclick="changeSlide(3)"></div>
+
+        <div class="hero-dot" onclick="changeSlide(4)"></div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     STATS
+===================================================== -->
+
+<div class="stats">
+
+    <div class="stat">
+        <h2>11</h2>
+        <p>Teams</p>
+    </div>
+
+    <div class="stat">
+        <h2>22</h2>
+        <p>Race Drivers</p>
+    </div>
+
+    <div class="stat">
+        <h2>24</h2>
+        <p>Race Weekends</p>
+    </div>
+
+    <div class="stat">
+        <h2>20+</h2>
+        <p>Circuits</p>
+    </div>
+
+    <div class="stat">
+        <h2>100+</h2>
+        <p>Race Records</p>
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     NEXT RACE
+===================================================== -->
+
+<section class="next-race">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            CHAMPIONSHIP HUB
+        </div>
+
+        <h2 class="section-title">
+            NEXT <span>RACE</span>
+        </h2>
+
+    </div>
+
+
+    <div class="next-race-card">
+
+        <div>
+
+            <div class="race-round">
+                ROUND 24
+            </div>
+
+            <h2>
+                MONACO
+                <br>
+                GRAND PRIX
+            </h2>
+
+            <p style="color:#888;line-height:1.7;">
+                Experience the legendary street circuit,
+                high-speed precision and strategic racing
+                of Formula 1.
+            </p>
+
+            <button class="primary-btn"
+                    style="margin-top:25px;"
+                    onclick="openPortal('races')">
+                Race Center
+            </button>
+
+        </div>
+
+
+        <div class="race-info">
+
+            <div class="info-box">
+                <small>LOCATION</small>
+                <strong>Monte Carlo</strong>
+            </div>
+
+            <div class="info-box">
+                <small>CIRCUIT</small>
+                <strong>Monaco</strong>
+            </div>
+
+            <div class="info-box">
+                <small>TYPE</small>
+                <strong>Street Circuit</strong>
+            </div>
+
+            <div class="info-box">
+                <small>STATUS</small>
+                <strong style="color:#52e878;">
+                    CHAMPIONSHIP EVENT
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     TEAMS
+===================================================== -->
+
+<section id="teams">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            CONSTRUCTORS
+        </div>
+
+        <h2 class="section-title">
+            F1 <span>TEAMS</span>
+        </h2>
+
+        <p class="section-description">
+            Explore the current Formula 1 grid, team identities,
+            drivers, power units and championship information.
+        </p>
+
+    </div>
+
+
+    <div class="team-grid">
+
+
+        <div class="team-card"
+             onclick="openTeam('Mercedes')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Practice/2250112339.webp">
+
+            <div class="team-info">
+                <small>01</small>
+                <h3>Mercedes</h3>
+                <p>George Russell • Kimi Antonelli</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Ferrari')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250506443.webp">
+
+            <div class="team-info">
+                <small>02</small>
+                <h3>Ferrari</h3>
+                <p>Charles Leclerc • Lewis Hamilton</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('McLaren')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250543695.webp">
+
+            <div class="team-info">
+                <small>03</small>
+                <h3>McLaren</h3>
+                <p>Lando Norris • Oscar Piastri</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Red Bull Racing')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250278523.webp">
+
+            <div class="team-info">
+                <small>04</small>
+                <h3>Red Bull Racing</h3>
+                <p>Max Verstappen • Isack Hadjar</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Aston Martin')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249926567.webp">
+
+            <div class="team-info">
+                <small>05</small>
+                <h3>Aston Martin</h3>
+                <p>Fernando Alonso • Lance Stroll</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Williams')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250326120.webp">
+
+            <div class="team-info">
+                <small>06</small>
+                <h3>Williams</h3>
+                <p>Alexander Albon • Carlos Sainz</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Alpine')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250361474.webp">
+
+            <div class="team-info">
+                <small>07</small>
+                <h3>Alpine</h3>
+                <p>Pierre Gasly • Franco Colapinto</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Haas')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250473072.webp">
+
+            <div class="team-info">
+                <small>08</small>
+                <h3>Haas</h3>
+                <p>Esteban Ocon • Oliver Bearman</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Audi')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250278052.webp">
+
+            <div class="team-info">
+                <small>09</small>
+                <h3>Audi</h3>
+                <p>Nico Hulkenberg • Gabriel Bortoleto</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Racing Bulls')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Practice/2250079563.webp">
+
+            <div class="team-info">
+                <small>10</small>
+                <h3>Racing Bulls</h3>
+                <p>Liam Lawson • Arvid Lindblad</p>
+            </div>
+
+        </div>
+
+
+        <div class="team-card"
+             onclick="openTeam('Cadillac')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/fom-website/2025/Cadillac%20%28GM%29/GettyImages-2232402082.webp">
+
+            <div class="team-info">
+                <small>11</small>
+                <h3>Cadillac</h3>
+                <p>Valtteri Bottas • Sergio Perez</p>
+            </div>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     DRIVERS
+===================================================== -->
+
+<section id="drivers"
+         style="background:#080808;">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            2026 GRID
+        </div>
+
+        <h2 class="section-title">
+            F1 <span>DRIVERS</span>
+        </h2>
+
+        <p class="section-description">
+            Click any driver to explore their team, number,
+            nationality, career profile and racing information.
+        </p>
+
+    </div>
+
+
+    <div class="driver-grid">
+
+
+        <!-- LANDO -->
+
+        <div class="driver-card"
+             onclick="openDriver('Lando Norris')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250543695.webp">
+
+            </div>
+
+            <div class="driver-number">1</div>
+
+            <div class="driver-info">
+                <small>McLaren</small>
+                <h3>Lando Norris</h3>
+                <p>United Kingdom</p>
+            </div>
+
+        </div>
+
+
+        <!-- PIASTRI -->
+
+        <div class="driver-card"
+             onclick="openDriver('Oscar Piastri')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Practice/2250078415.webp">
+
+            </div>
+
+            <div class="driver-number">81</div>
+
+            <div class="driver-info">
+                <small>McLaren</small>
+                <h3>Oscar Piastri</h3>
+                <p>Australia</p>
+            </div>
+
+        </div>
+
+
+        <!-- VERSTAPPEN -->
+
+        <div class="driver-card"
+             onclick="openDriver('Max Verstappen')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250278523.webp">
+
+            </div>
+
+            <div class="driver-number">3</div>
+
+            <div class="driver-info">
+                <small>Red Bull Racing</small>
+                <h3>Max Verstappen</h3>
+                <p>Netherlands</p>
+            </div>
+
+        </div>
+
+
+        <!-- HADJAR -->
+
+        <div class="driver-card"
+             onclick="openDriver('Isack Hadjar')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/Formula_1_Testing_in_Abu_Dhabi/2250888152.webp">
+
+            </div>
+
+            <div class="driver-number">6</div>
+
+            <div class="driver-info">
+                <small>Red Bull Racing</small>
+                <h3>Isack Hadjar</h3>
+                <p>France</p>
+            </div>
+
+        </div>
+
+
+        <!-- LECLERC -->
+
+        <div class="driver-card"
+             onclick="openDriver('Charles Leclerc')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249926544.webp">
+
+            </div>
+
+            <div class="driver-number">16</div>
+
+            <div class="driver-info">
+                <small>Ferrari</small>
+                <h3>Charles Leclerc</h3>
+                <p>Monaco</p>
+            </div>
+
+        </div>
+
+
+        <!-- HAMILTON -->
+
+        <div class="driver-card"
+             onclick="openDriver('Lewis Hamilton')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250506443.webp">
+
+            </div>
+
+            <div class="driver-number">44</div>
+
+            <div class="driver-info">
+                <small>Ferrari</small>
+                <h3>Lewis Hamilton</h3>
+                <p>United Kingdom</p>
+            </div>
+
+        </div>
+
+
+        <!-- RUSSELL -->
+
+        <div class="driver-card"
+             onclick="openDriver('George Russell')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249924227.webp">
+
+            </div>
+
+            <div class="driver-number">63</div>
+
+            <div class="driver-info">
+                <small>Mercedes</small>
+                <h3>George Russell</h3>
+                <p>United Kingdom</p>
+            </div>
+
+        </div>
+
+
+        <!-- ANTONELLI -->
+
+        <div class="driver-card"
+             onclick="openDriver('Kimi Antonelli')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Practice/2250112339.webp">
+
+            </div>
+
+            <div class="driver-number">12</div>
+
+            <div class="driver-info">
+                <small>Mercedes</small>
+                <h3>Kimi Antonelli</h3>
+                <p>Italy</p>
+            </div>
+
+        </div>
+
+
+        <!-- ALONSO -->
+
+        <div class="driver-card"
+             onclick="openDriver('Fernando Alonso')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249926567.webp">
+
+            </div>
+
+            <div class="driver-number">14</div>
+
+            <div class="driver-info">
+                <small>Aston Martin</small>
+                <h3>Fernando Alonso</h3>
+                <p>Spain</p>
+            </div>
+
+        </div>
+
+
+        <!-- STROLL -->
+
+        <div class="driver-card"
+             onclick="openDriver('Lance Stroll')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250340247.webp">
+
+            </div>
+
+            <div class="driver-number">18</div>
+
+            <div class="driver-info">
+                <small>Aston Martin</small>
+                <h3>Lance Stroll</h3>
+                <p>Canada</p>
+            </div>
+
+        </div>
+
+
+        <!-- ALBON -->
+
+        <div class="driver-card"
+             onclick="openDriver('Alexander Albon')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249918095.webp">
+
+            </div>
+
+            <div class="driver-number">23</div>
+
+            <div class="driver-info">
+                <small>Williams</small>
+                <h3>Alexander Albon</h3>
+                <p>Thailand</p>
+            </div>
+
+        </div>
+
+
+        <!-- SAINZ -->
+
+        <div class="driver-card"
+             onclick="openDriver('Carlos Sainz')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250326120.webp">
+
+            </div>
+
+            <div class="driver-number">55</div>
+
+            <div class="driver-info">
+                <small>Williams</small>
+                <h3>Carlos Sainz</h3>
+                <p>Spain</p>
+            </div>
+
+        </div>
+
+
+        <!-- GASLY -->
+
+        <div class="driver-card"
+             onclick="openDriver('Pierre Gasly')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250361474.webp">
+
+            </div>
+
+            <div class="driver-number">10</div>
+
+            <div class="driver-info">
+                <small>Alpine</small>
+                <h3>Pierre Gasly</h3>
+                <p>France</p>
+            </div>
+
+        </div>
+
+
+        <!-- COLAPINTO -->
+
+        <div class="driver-card"
+             onclick="openDriver('Franco Colapinto')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Las_Vegas/2247988166.webp">
+
+            </div>
+
+            <div class="driver-number">43</div>
+
+            <div class="driver-info">
+                <small>Alpine</small>
+                <h3>Franco Colapinto</h3>
+                <p>Argentina</p>
+            </div>
+
+        </div>
+
+
+        <!-- OCON -->
+
+        <div class="driver-card"
+             onclick="openDriver('Esteban Ocon')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250479729.webp">
+
+            </div>
+
+            <div class="driver-number">31</div>
+
+            <div class="driver-info">
+                <small>Haas</small>
+                <h3>Esteban Ocon</h3>
+                <p>France</p>
+            </div>
+
+        </div>
+
+
+        <!-- BEARMAN -->
+
+        <div class="driver-card"
+             onclick="openDriver('Oliver Bearman')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250473072.webp">
+
+            </div>
+
+            <div class="driver-number">87</div>
+
+            <div class="driver-info">
+                <small>Haas</small>
+                <h3>Oliver Bearman</h3>
+                <p>United Kingdom</p>
+            </div>
+
+        </div>
+
+
+        <!-- HULKENBERG -->
+
+        <div class="driver-card"
+             onclick="openDriver('Nico Hulkenberg')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/fom-website/2025/Abu%20Dhabi/Hulkenberg%20Abu%20Dhabi%20Friday.webp">
+
+            </div>
+
+            <div class="driver-number">27</div>
+
+            <div class="driver-info">
+                <small>Audi</small>
+                <h3>Nico Hulkenberg</h3>
+                <p>Germany</p>
+            </div>
+
+        </div>
+
+
+        <!-- BORTOLETO -->
+
+        <div class="driver-card"
+             onclick="openDriver('Gabriel Bortoleto')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250278052.webp">
+
+            </div>
+
+            <div class="driver-number">5</div>
+
+            <div class="driver-info">
+                <small>Audi</small>
+                <h3>Gabriel Bortoleto</h3>
+                <p>Brazil</p>
+            </div>
+
+        </div>
+
+
+        <!-- LAWSON -->
+
+        <div class="driver-card"
+             onclick="openDriver('Liam Lawson')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Practice/2250079563.webp">
+
+            </div>
+
+            <div class="driver-number">30</div>
+
+            <div class="driver-info">
+                <small>Racing Bulls</small>
+                <h3>Liam Lawson</h3>
+                <p>New Zealand</p>
+            </div>
+
+        </div>
+
+
+        <!-- LINDBLAD -->
+
+        <div class="driver-card"
+             onclick="openDriver('Arvid Lindblad')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/Formula_1_Testing_in_Abu_Dhabi/2250864781.webp">
+
+            </div>
+
+            <div class="driver-number">41</div>
+
+            <div class="driver-info">
+                <small>Racing Bulls</small>
+                <h3>Arvid Lindblad</h3>
+                <p>United Kingdom</p>
+            </div>
+
+        </div>
+
+
+        <!-- PEREZ -->
+
+        <div class="driver-card"
+             onclick="openDriver('Sergio Perez')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/fom-website/2025/Cadillac%20%28GM%29/GettyImages-2232402082.webp">
+
+            </div>
+
+            <div class="driver-number">11</div>
+
+            <div class="driver-info">
+                <small>Cadillac</small>
+                <h3>Sergio Perez</h3>
+                <p>Mexico</p>
+            </div>
+
+        </div>
+
+
+        <!-- BOTTAS -->
+
+        <div class="driver-card"
+             onclick="openDriver('Valtteri Bottas')">
+
+            <div class="driver-photo">
+
+                <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Brazil___Previews/2245327243.webp">
+
+            </div>
+
+            <div class="driver-number">77</div>
+
+            <div class="driver-info">
+                <small>Cadillac</small>
+                <h3>Valtteri Bottas</h3>
+                <p>Finland</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CAR SHOWCASE
+===================================================== -->
+
+<section id="cars">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            ENGINEERING
+        </div>
+
+        <h2 class="section-title">
+            RACING <span>MACHINES</span>
+        </h2>
+
+        <p class="section-description">
+            Explore the engineering philosophy behind the
+            world's fastest open-wheel racing cars.
+        </p>
+
+    </div>
+
+
+    <div class="car-grid">
+
+
+        <div class="car-card"
+             onclick="openCar('Ferrari')">
+
+            <img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/2025%20Japan%20GP%20-%20Ferrari%20-%20Lewis%20Hamilton%20-%20FP1.jpg">
+
+            <div class="car-info">
+                <span>SCUDERIA FERRARI</span>
+                <h3>FERRARI</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('Red Bull Racing')">
+
+            <img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/2025%20Japan%20GP%20-%20Red%20Bull%20-%20Max%20Verstappen%20-%20Race.jpg">
+
+            <div class="car-info">
+                <span>RED BULL RACING</span>
+                <h3>RB</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('McLaren')">
+
+            <img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/2025%20Japan%20GP%20-%20McLaren%20-%20Oscar%20Piastri%20-%20FP1.jpg">
+
+            <div class="car-info">
+                <span>MCLAREN RACING</span>
+                <h3>MCLAREN</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('Mercedes')">
+
+            <img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/2025%20Japan%20GP%20-%20Mercedes%20-%20George%20Russell%20-%20FP3.jpg">
+
+            <div class="car-info">
+                <span>MERCEDES-AMG</span>
+                <h3>MERCEDES</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('Aston Martin')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Previews/2249926567.webp">
+
+            <div class="car-info">
+                <span>ASTON MARTIN</span>
+                <h3>AMR</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('Haas')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi/2250473072.webp">
+
+            <div class="car-info">
+                <span>HAAS F1 TEAM</span>
+                <h3>HAAS</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('Audi')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250278052.webp">
+
+            <div class="car-info">
+                <span>AUDI</span>
+                <h3>AUDI F1</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('Williams')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9North/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250326120.webp">
+
+            <div class="car-info">
+                <span>WILLIAMS</span>
+                <h3>WILLIAMS</h3>
+            </div>
+
+        </div>
+
+
+        <div class="car-card"
+             onclick="openCar('Alpine')">
+
+            <img src="https://media.formula1.com/image/upload/t_16by9Centre/c_lfill,w_3392/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Abu_Dhabi___Qualifying/2250361474.webp">
+
+            <div class="car-info">
+                <span>ALPINE</span>
+                <h3>ALPINE</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CALENDAR
+===================================================== -->
+
+<section id="races"
+         style="background:#080808;">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            GRAND PRIX
+        </div>
+
+        <h2 class="section-title">
+            RACE <span>CALENDAR</span>
+        </h2>
+
+        <p class="section-description">
+            A championship dashboard for exploring Grand Prix
+            weekends and iconic circuits.
+        </p>
+
+    </div>
+
+
+    <div class="calendar">
+
+
+        <div class="race-card" onclick="openRace('Australian Grand Prix')">
+            <div class="race-round-number">01</div>
+            <div>
+                <h4>Australian Grand Prix</h4>
+                <p>Melbourne • Albert Park</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Chinese Grand Prix')">
+            <div class="race-round-number">02</div>
+            <div>
+                <h4>Chinese Grand Prix</h4>
+                <p>Shanghai International Circuit</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Japanese Grand Prix')">
+            <div class="race-round-number">03</div>
+            <div>
+                <h4>Japanese Grand Prix</h4>
+                <p>Suzuka Circuit</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Bahrain Grand Prix')">
+            <div class="race-round-number">04</div>
+            <div>
+                <h4>Bahrain Grand Prix</h4>
+                <p>Sakhir • Bahrain</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Saudi Arabian Grand Prix')">
+            <div class="race-round-number">05</div>
+            <div>
+                <h4>Saudi Arabian Grand Prix</h4>
+                <p>Jeddah Corniche Circuit</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Miami Grand Prix')">
+            <div class="race-round-number">06</div>
+            <div>
+                <h4>Miami Grand Prix</h4>
+                <p>Miami International Autodrome</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Emilia-Romagna Grand Prix')">
+            <div class="race-round-number">07</div>
+            <div>
+                <h4>Emilia-Romagna Grand Prix</h4>
+                <p>Imola</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Monaco Grand Prix')">
+            <div class="race-round-number">08</div>
+            <div>
+                <h4>Monaco Grand Prix</h4>
+                <p>Monte Carlo</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Spanish Grand Prix')">
+            <div class="race-round-number">09</div>
+            <div>
+                <h4>Spanish Grand Prix</h4>
+                <p>Barcelona</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Canadian Grand Prix')">
+            <div class="race-round-number">10</div>
+            <div>
+                <h4>Canadian Grand Prix</h4>
+                <p>Montreal</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Austrian Grand Prix')">
+            <div class="race-round-number">11</div>
+            <div>
+                <h4>Austrian Grand Prix</h4>
+                <p>Red Bull Ring</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('British Grand Prix')">
+            <div class="race-round-number">12</div>
+            <div>
+                <h4>British Grand Prix</h4>
+                <p>Silverstone</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Belgian Grand Prix')">
+            <div class="race-round-number">13</div>
+            <div>
+                <h4>Belgian Grand Prix</h4>
+                <p>Spa-Francorchamps</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Hungarian Grand Prix')">
+            <div class="race-round-number">14</div>
+            <div>
+                <h4>Hungarian Grand Prix</h4>
+                <p>Hungaroring</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Dutch Grand Prix')">
+            <div class="race-round-number">15</div>
+            <div>
+                <h4>Dutch Grand Prix</h4>
+                <p>Zandvoort</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Italian Grand Prix')">
+            <div class="race-round-number">16</div>
+            <div>
+                <h4>Italian Grand Prix</h4>
+                <p>Monza</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Azerbaijan Grand Prix')">
+            <div class="race-round-number">17</div>
+            <div>
+                <h4>Azerbaijan Grand Prix</h4>
+                <p>Baku City Circuit</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Singapore Grand Prix')">
+            <div class="race-round-number">18</div>
+            <div>
+                <h4>Singapore Grand Prix</h4>
+                <p>Marina Bay</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('United States Grand Prix')">
+            <div class="race-round-number">19</div>
+            <div>
+                <h4>United States Grand Prix</h4>
+                <p>Circuit of the Americas</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Mexico City Grand Prix')">
+            <div class="race-round-number">20</div>
+            <div>
+                <h4>Mexico City Grand Prix</h4>
+                <p>Autodromo Hermanos Rodriguez</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Sao Paulo Grand Prix')">
+            <div class="race-round-number">21</div>
+            <div>
+                <h4>Sao Paulo Grand Prix</h4>
+                <p>Interlagos</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Las Vegas Grand Prix')">
+            <div class="race-round-number">22</div>
+            <div>
+                <h4>Las Vegas Grand Prix</h4>
+                <p>Las Vegas Strip Circuit</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Qatar Grand Prix')">
+            <div class="race-round-number">23</div>
+            <div>
+                <h4>Qatar Grand Prix</h4>
+                <p>Lusail International Circuit</p>
+            </div>
+        </div>
+
+
+        <div class="race-card" onclick="openRace('Abu Dhabi Grand Prix')">
+            <div class="race-round-number">24</div>
+            <div>
+                <h4>Abu Dhabi Grand Prix</h4>
+                <p>Yas Marina Circuit</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     STANDINGS
+===================================================== -->
+
+<section id="standings">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            CHAMPIONSHIP
+        </div>
+
+        <h2 class="section-title">
+            DRIVER <span>STANDINGS</span>
+        </h2>
+
+    </div>
+
+
+    <div style="overflow-x:auto;">
+
+        <table class="standings-table">
+
+            <thead>
+
+                <tr>
+                    <th>Pos</th>
+                    <th>Driver</th>
+                    <th>Team</th>
+                    <th>Points</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td class="position">01</td>
+                    <td>Kimi Antonelli</td>
+                    <td>Mercedes</td>
+                    <td class="points">292</td>
+                </tr>
+
+                <tr>
+                    <td class="position">02</td>
+                    <td>George Russell</td>
+                    <td>Mercedes</td>
+                    <td class="points">211</td>
+                </tr>
+
+                <tr>
+                    <td class="position">03</td>
+                    <td>Lewis Hamilton</td>
+                    <td>Ferrari</td>
+                    <td class="points">191</td>
+                </tr>
+
+                <tr>
+                    <td class="position">04</td>
+                    <td>Lando Norris</td>
+                    <td>McLaren</td>
+                    <td class="points">186</td>
+                </tr>
+
+                <tr>
+                    <td class="position">05</td>
+                    <td>Charles Leclerc</td>
+                    <td>Ferrari</td>
+                    <td class="points">167</td>
+                </tr>
+
+                <tr>
+                    <td class="position">06</td>
+                    <td>Max Verstappen</td>
+                    <td>Red Bull Racing</td>
+                    <td class="points">145</td>
+                </tr>
+
+                <tr>
+                    <td class="position">07</td>
+                    <td>Oscar Piastri</td>
+                    <td>McLaren</td>
+                    <td class="points">120</td>
+                </tr>
+
+                <tr>
+                    <td class="position">08</td>
+                    <td>Isack Hadjar</td>
+                    <td>Red Bull Racing</td>
+                    <td class="points">71</td>
+                </tr>
+
+                <tr>
+                    <td class="position">09</td>
+                    <td>Liam Lawson</td>
+                    <td>Racing Bulls</td>
+                    <td class="points">59</td>
+                </tr>
+
+                <tr>
+                    <td class="position">10</td>
+                    <td>Pierre Gasly</td>
+                    <td>Alpine</td>
+                    <td class="points">41</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     TECHNOLOGY
+===================================================== -->
+
+<section style="background:#080808;">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            ENGINEERING
+        </div>
+
+        <h2 class="section-title">
+            F1 <span>TECHNOLOGY</span>
+        </h2>
+
+    </div>
+
+
+    <div class="tech-grid">
+
+        <div class="tech-card"
+             onclick="openPortal('aerodynamics')">
+
+            <div class="tech-icon">🌪️</div>
+
+            <h3>Aerodynamics</h3>
+
+            <p>
+                Explore downforce, drag, wings, floor design
+                and aerodynamic performance.
+            </p>
+
+        </div>
+
+
+        <div class="tech-card"
+             onclick="openPortal('powerunit')">
+
+            <div class="tech-icon">⚡</div>
+
+            <h3>Power Unit</h3>
+
+            <p>
+                Learn about hybrid power, energy recovery
+                and modern F1 propulsion.
+            </p>
+
+        </div>
+
+
+        <div class="tech-card"
+             onclick="openPortal('strategy')">
+
+            <div class="tech-icon">📊</div>
+
+            <h3>Race Strategy</h3>
+
+            <p>
+                Discover tyre strategy, pit stops,
+                weather decisions and race simulations.
+            </p>
+
+        </div>
+
+
+        <div class="tech-card"
+             onclick="openPortal('telemetry')">
+
+            <div class="tech-icon">📡</div>
+
+            <h3>Telemetry</h3>
+
+            <p>
+                Understand how teams monitor cars,
+                drivers and performance in real time.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     MANAGEMENT
+===================================================== -->
+
+<section>
+
+    <div class="section-header">
+
+        <div class="section-label">
+            TEAM OPERATIONS
+        </div>
+
+        <h2 class="section-title">
+            F1 <span>MANAGEMENT</span>
+        </h2>
+
+        <p class="section-description">
+            Formula 1 management combines engineering,
+            strategy, leadership, logistics and data analysis.
+        </p>
+
+    </div>
+
+
+    <div class="management-grid">
+
+
+        <div class="management-card"
+             onclick="openPortal('teamprincipal')">
+
+            <div class="manager-avatar">
+                TP
+            </div>
+
+            <h3>Team Principal</h3>
+
+            <p>
+                Team leadership and race operations
+            </p>
+
+        </div>
+
+
+        <div class="management-card"
+             onclick="openPortal('engineer')">
+
+            <div class="manager-avatar">
+                RE
+            </div>
+
+            <h3>Race Engineer</h3>
+
+            <p>
+                Driver communication and race setup
+            </p>
+
+        </div>
+
+
+        <div class="management-card"
+             onclick="openPortal('strategy')">
+
+            <div class="manager-avatar">
+                RS
+            </div>
+
+            <h3>Race Strategist</h3>
+
+            <p>
+                Strategy modelling and pit decisions
+            </p>
+
+        </div>
+
+
+        <div class="management-card"
+             onclick="openPortal('data')">
+
+            <div class="manager-avatar">
+                DA
+            </div>
+
+            <h3>Data Analyst</h3>
+
+            <p>
+                Telemetry and performance analytics
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     INTERACTIVE PORTALS
+===================================================== -->
+
+<section style="background:#080808;">
+
+    <div class="section-header">
+
+        <div class="section-label">
+            EXPLORE
+        </div>
+
+        <h2 class="section-title">
+            F1 <span>COMMAND CENTER</span>
+        </h2>
+
+    </div>
+
+
+    <div class="portal-grid">
+
+
+        <div class="portal-card"
+             onclick="openPortal('drivers')">
+
+            <div class="icon">👤</div>
+
+            <h3>Driver Center</h3>
+
+            <p>
+                Explore driver profiles, numbers,
+                teams and career information.
+            </p>
+
+        </div>
+
+
+        <div class="portal-card"
+             onclick="openPortal('teams')">
+
+            <div class="icon">🏎️</div>
+
+            <h3>Team Center</h3>
+
+            <p>
+                Explore constructors and their
+                driver lineups.
+            </p>
+
+        </div>
+
+
+        <div class="portal-card"
+             onclick="openPortal('races')">
+
+            <div class="icon">🏁</div>
+
+            <h3>Race Control</h3>
+
+            <p>
+                Explore Grand Prix weekends and
+                legendary circuits.
+            </p>
+
+        </div>
+
+
+        <div class="portal-card"
+             onclick="openPortal('history')">
+
+            <div class="icon">🏆</div>
+
+            <h3>F1 History</h3>
+
+            <p>
+                Travel through important moments
+                in Formula 1 history.
+            </p>
+
+        </div>
+
+
+        <div class="portal-card"
+             onclick="openPortal('technology')">
+
+            <div class="icon">⚙️</div>
+
+            <h3>Technology Lab</h3>
+
+            <p>
+                Discover the engineering systems
+                behind modern F1.
+            </p>
+
+        </div>
+
+
+        <div class="portal-card"
+             onclick="openPortal('database')">
+
+            <div class="icon">🗄️</div>
+
+            <h3>Database Management</h3>
+
+            <p>
+                Explore how an F1 management database
+                can organize racing information.
+            </p>
+
+        </div>
+
+
+        <div class="portal-card"
+             onclick="openPortal('analytics')">
+
+            <div class="icon">📈</div>
+
+            <h3>Analytics</h3>
+
+            <p>
+                Analyze drivers, points,
+                race performance and strategy.
+            </p>
+
+        </div>
+
+
+        <div class="portal-card"
+             onclick="openLogin()">
+
+            <div class="icon">🔐</div>
+
+            <h3>Secure Login</h3>
+
+            <p>
+                Enter the management dashboard
+                using the secure login interface.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     HISTORY
+===================================================== -->
+
+<section>
+
+    <div class="section-header">
+
+        <div class="section-label">
+            LEGACY
+        </div>
+
+        <h2 class="section-title">
+            F1 <span>HISTORY</span>
+        </h2>
+
+    </div>
+
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+
+            <div class="timeline-year">1950</div>
+
+            <h3>The Formula One World Championship</h3>
+
+            <p>
+                The first official Formula One World Championship
+                season established the foundation of modern
+                Grand Prix racing.
+            </p>
+
+        </div>
+
+
+        <div class="timeline-item">
+
+            <div class="timeline-year">1970s</div>
+
+            <h3>Engineering Revolution</h3>
+
+            <p>
+                Aerodynamic development and new engineering
+                concepts transformed Formula 1 cars.
+            </p>
+
+        </div>
+
+
+        <div class="timeline-item">
+
+            <div class="timeline-year">1980s</div>
+
+            <h3>Turbo Era</h3>
+
+            <p>
+                Turbocharged engines created a dramatic era
+                of power and technical development.
+            </p>
+
+        </div>
+
+
+        <div class="timeline-item">
+
+            <div class="timeline-year">2000s</div>
+
+            <h3>Data Driven Racing</h3>
+
+            <p>
+                Telemetry, simulation and advanced computational
+                analysis became central to Formula 1 operations.
+            </p>
+
+        </div>
+
+
+        <div class="timeline-item">
+
+            <div class="timeline-year">2020s</div>
+
+            <h3>Hybrid & Ground Effect Era</h3>
+
+            <p>
+                Formula 1 continued combining hybrid power,
+                aerodynamic efficiency, sustainability and
+                advanced simulation.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CTA
+===================================================== -->
+
+<section class="cta">
+
+    <h2>
+        READY TO ENTER THE PADDOCK?
+    </h2>
+
+    <p>
+        Explore drivers, teams, cars, races, technology,
+        management and championship data.
+    </p>
+
+    <button class="primary-btn"
+            onclick="openLogin()">
+        LOGIN TO MANAGEMENT
+    </button>
+
+</section>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer>
+
+    <div class="footer-grid">
+
+
+        <div class="footer-brand">
+
+            <div class="logo">
+                F<span>1</span> MANAGEMENT
+            </div>
+
+            <p>
+                A creative Formula 1 management system
+                frontend designed for academic database,
+                web development and information-management
+                projects.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <h4>EXPLORE</h4>
+
+            <ul>
+
+                <li onclick="scrollToSection('teams')">
+                    Teams
+                </li>
+
+                <li onclick="scrollToSection('drivers')">
+                    Drivers
+                </li>
+
+                <li onclick="scrollToSection('cars')">
+                    Cars
+                </li>
+
+                <li onclick="scrollToSection('races')">
+                    Races
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h4>MANAGEMENT</h4>
+
+            <ul>
+
+                <li onclick="openPortal('database')">
+                    Database
+                </li>
+
+                <li onclick="openPortal('analytics')">
+                    Analytics
+                </li>
+
+                <li onclick="openPortal('strategy')">
+                    Strategy
+                </li>
+
+                <li onclick="openPortal('technology')">
+                    Technology
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h4>ACCOUNT</h4>
+
+            <ul>
+
+                <li onclick="openLogin()">
+                    Login
+                </li>
+
+                <li onclick="openRegister()">
+                    Register
+                </li>
+
+                <li onclick="toggleChat()">
+                    F1 Assistant
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+
+        <span>
+            © 2026 F1 Racing Management System
+        </span>
+
+        <span>
+            Designed for Academic Project
+        </span>
+
+    </div>
+
+</footer>
+
+
+<!-- =====================================================
+     DRIVER / TEAM / CAR / RACE MODAL
+===================================================== -->
+
+<div class="modal" id="infoModal">
+
+    <div class="modal-box">
+
+        <div class="close"
+             onclick="closeModal()">
+            ×
+        </div>
+
+        <div class="modal-content"
+             id="modalContent">
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     LOGIN MODAL
+===================================================== -->
+
+<div class="modal login-modal"
+     id="loginModal">
+
+    <div class="login-box">
+
+        <div class="login-visual">
+
+            <div class="hero-tag">
+                F1 MANAGEMENT ACCESS
+            </div>
+
+            <h2>
+                ENTER THE
+                <span>PADDOCK.</span>
+            </h2>
+
+            <p>
+                Access the Formula 1 management dashboard,
+                race analytics, driver data and team information.
+            </p>
+
+        </div>
+
+
+        <div class="login-form">
+
+            <div class="close"
+                 onclick="closeLogin()">
+                ×
+            </div>
+
+            <h2>LOGIN</h2>
+
+            <p>
+                Access your management account.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'error' %}login-error{% else %}login-success{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% if login_error %}<div class="login-error" role="alert">{{ login_error }}</div>{% endif %}
+
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+                <div class="input-group">
+                    <label for="loginEmail">Username or email</label>
+                    <input type="text" name="username" id="loginEmail" autocomplete="username" required placeholder="Enter username or email" value="{{ login_identifier|default:'' }}">
+                </div>
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-row">
+                        <input type="password" name="password" id="loginPassword" autocomplete="current-password" required placeholder="Enter password">
+                        <span class="password-toggle" onclick="togglePassword()">👁</span>
+                    </div>
+                </div>
+                <button class="primary-btn" type="submit" style="width:100%;">LOGIN TO SYSTEM</button>
+            </form>
+
+
+            <p style="margin-top:20px;text-align:center;">
+
+                Don't have an account?
+
+                <span style="color:var(--red);cursor:pointer;"
+                      onclick="openRegister()">
+
+                    Register
+
+                </span>
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     REGISTER MODAL
+===================================================== -->
+
+<div class="modal"
+     id="registerModal">
+
+    <div class="modal-box"
+         style="max-width:550px;">
+
+        <div class="close"
+             onclick="closeRegister()">
+            ×
+        </div>
+
+        <div class="modal-content">
+
+            <div class="section-label">
+                NEW ACCOUNT
+            </div>
+
+            <h2>
+                REGISTER
+            </h2>
+
+            <p>
+                Create an account for the F1 Racing Management System.
+            </p>
+
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'error' %}login-error{% else %}login-success{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% if signup_form %}
+                {{ signup_form.non_field_errors }}
+            {% endif %}
+            <form method="post" action="{% url 'register' %}">
+                {% csrf_token %}
+                <div class="input-group" style="margin-top:30px;">
+                    <label for="regName">Username</label>
+                    <input type="text" name="username" id="regName" autocomplete="username" required placeholder="Choose a username" value="{{ signup_form.username.value|default:'' }}">
+                    {{ signup_form.username.errors }}
+                </div>
+                <div class="input-group">
+                    <label for="regFirstName">First name</label>
+                    <input type="text" name="first_name" id="regFirstName" autocomplete="given-name" required placeholder="Your first name" value="{{ signup_form.first_name.value|default:'' }}">
+                    {{ signup_form.first_name.errors }}
+                </div>
+                <div class="input-group">
+                    <label for="regLastName">Last name</label>
+                    <input type="text" name="last_name" id="regLastName" autocomplete="family-name" required placeholder="Your last name" value="{{ signup_form.last_name.value|default:'' }}">
+                    {{ signup_form.last_name.errors }}
+                </div>
+                <div class="input-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" name="email" id="regEmail" autocomplete="email" required placeholder="Your email" value="{{ signup_form.email.value|default:'' }}">
+                    {{ signup_form.email.errors }}
+                </div>
+                <div class="input-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" name="password1" id="regPassword" autocomplete="new-password" required placeholder="Create a strong password">
+                    {{ signup_form.password1.errors }}
+                </div>
+                <div class="input-group">
+                    <label for="regPasswordConfirm">Confirm password</label>
+                    <input type="password" name="password2" id="regPasswordConfirm" autocomplete="new-password" required placeholder="Enter the password again">
+                    {{ signup_form.password2.errors }}
+                </div>
+                <button class="primary-btn" type="submit" style="width:100%;">CREATE ACCOUNT</button>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CHATBOT
+===================================================== -->
+
+<button class="chat-button" type="button" aria-label="Open F1 Racing Assistant" aria-controls="chatBox" aria-expanded="false"
+        onclick="toggleChat()">
+
+    🤖
+
+</button>
+
+
+<div class="chat-box" role="dialog" aria-label="F1 Racing Assistant" aria-hidden="true"
+     id="chatBox">
+
+    <div class="chat-header">🏁 F1 Racing Assistant <span> · Ready to help</span></div>
+
+
+    <div class="chat-messages"
+     id="chatMessages" aria-live="polite" aria-relevant="additions">
+
+        <div class="message bot">
+
+            Hello! I'm your F1 assistant.
+            Welcome to the paddock. Ask about drivers, teams, race strategy, F1 technology or how this site works.
+
+        </div>
+
+    </div>
+
+    <div class="chat-prompts" aria-label="Suggested questions">
+        <button type="button" onclick="sendPrompt('Tell me about the drivers')">Drivers</button>
+        <button type="button" onclick="sendPrompt('How does race strategy work?')">Race strategy</button>
+        <button type="button" onclick="sendPrompt('Explain F1 technology')">F1 technology</button>
+    </div>
+
+
+    <div class="chat-input">
+
+        <input type="text" aria-label="Ask the F1 assistant"
+               id="chatInput"
+               placeholder="Ask about F1..."
+               onkeydown="if(event.key==='Enter')sendMessage()">
+
+        <button onclick="sendMessage()">
+            ➤
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     INTERNAL PORTALS
+===================================================== -->
+
+
+<div class="portal"
+     id="portal">
+
+    <div class="portal-nav">
+
+        <div class="logo">
+            F<span>1</span> COMMAND CENTER
+        </div>
+
+        <button class="nav-btn"
+                onclick="closePortal()">
+            ← BACK TO MAIN
+        </button>
+
+    </div>
+
+
+    <div class="portal-content"
+         id="portalContent">
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     TOAST
+===================================================== -->
+
+<div class="toast"
+     id="toast">
+
+    Welcome to F1 Management!
+
+</div>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+<script>
+
+/* =========================================================
+   LOADER
+========================================================= */
+
+window.addEventListener("load",function(){
+
+    setTimeout(function(){
+
+        document.getElementById("loader").style.display="none";
+
+    },1200);
+
+});
+
+
+/* =========================================================
+   HERO SLIDESHOW
+========================================================= */
+
+let currentSlide=0;
+
+const slides=document.querySelectorAll(".hero-slide");
+const dots=document.querySelectorAll(".hero-dot");
+
+function changeSlide(index){
+
+    slides.forEach(function(slide){
+        slide.classList.remove("active");
+    });
+
+    dots.forEach(function(dot){
+        dot.classList.remove("active");
+    });
+
+    slides[index].classList.add("active");
+    dots[index].classList.add("active");
+
+    currentSlide=index;
+
+}
+
+setInterval(function(){
+
+    currentSlide++;
+
+    if(currentSlide>=slides.length){
+        currentSlide=0;
+    }
+
+    changeSlide(currentSlide);
+
+},5000);
+
+
+/* =========================================================
+   SCROLL
+========================================================= */
+
+function scrollToSection(id){
+
+    const element=document.getElementById(id);
+
+    if(element){
+
+        element.scrollIntoView({
+            behavior:"smooth"
+        });
+
+    }
+
+}
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+function openLogin(){
+
+    closeRegister();
+
+    document.getElementById("loginModal")
+        .classList.add("active");
+
+}
+
+
+function closeLogin(){
+
+    document.getElementById("loginModal")
+        .classList.remove("active");
+
+}
+
+
+function togglePassword(){
+
+    const password=
+        document.getElementById("loginPassword");
+
+    if(password.type==="password"){
+
+        password.type="text";
+
+    }else{
+
+        password.type="password";
+
+    }
+
+}
+
+
+/* =========================================================
+   REGISTER
+========================================================= */
+
+function openRegister(){
+
+    closeLogin();
+
+    document.getElementById("registerModal")
+        .classList.add("active");
+
+}
+
+
+function closeRegister(){
+
+    document.getElementById("registerModal")
+        .classList.remove("active");
+
+}
+
+
+/* =========================================================
+   DRIVER MODAL
+========================================================= */
+
+const driverData={
+
+"Lando Norris":{
+    team:"McLaren",
+    country:"United Kingdom",
+    number:"01",
+    text:"Lando Norris is a McLaren Formula 1 driver known for his speed, qualifying performance and racecraft."
+},
+
+"Oscar Piastri":{
+    team:"McLaren",
+    country:"Australia",
+    number:"81",
+    text:"Oscar Piastri is an Australian Formula 1 driver racing for McLaren."
+},
+
+"Max Verstappen":{
+    team:"Red Bull Racing",
+    country:"Netherlands",
+    number:"03",
+    text:"Max Verstappen is a multiple World Champion and one of the leading drivers of the modern Formula 1 era."
+},
+
+"Isack Hadjar":{
+    team:"Red Bull Racing",
+    country:"France",
+    number:"06",
+    text:"Isack Hadjar competes in Formula 1 for Red Bull Racing."
+},
+
+"Charles Leclerc":{
+    team:"Ferrari",
+    country:"Monaco",
+    number:"16",
+    text:"Charles Leclerc is a Ferrari driver from Monaco and a multiple Grand Prix winner."
+},
+
+"Lewis Hamilton":{
+    team:"Ferrari",
+    country:"United Kingdom",
+    number:"44",
+    text:"Lewis Hamilton is a seven-time Formula 1 World Champion and Ferrari driver."
+},
+
+"George Russell":{
+    team:"Mercedes",
+    country:"United Kingdom",
+    number:"63",
+    text:"George Russell races for Mercedes and is known for strong qualifying performances and race pace."
+},
+
+"Kimi Antonelli":{
+    team:"Mercedes",
+    country:"Italy",
+    number:"12",
+    text:"Kimi Antonelli is an Italian Formula 1 driver racing for Mercedes."
+},
+
+"Fernando Alonso":{
+    team:"Aston Martin",
+    country:"Spain",
+    number:"14",
+    text:"Fernando Alonso is a two-time Formula 1 World Champion and one of the sport's most experienced drivers."
+},
+
+"Lance Stroll":{
+    team:"Aston Martin",
+    country:"Canada",
+    number:"18",
+    text:"Lance Stroll competes for Aston Martin in Formula 1."
+},
+
+"Alexander Albon":{
+    team:"Williams",
+    country:"Thailand",
+    number:"23",
+    text:"Alexander Albon is the Williams driver representing Thailand."
+},
+
+"Carlos Sainz":{
+    team:"Williams",
+    country:"Spain",
+    number:"55",
+    text:"Carlos Sainz is an experienced Spanish Formula 1 driver competing for Williams."
+},
+
+"Pierre Gasly":{
+    team:"Alpine",
+    country:"France",
+    number:"10",
+    text:"Pierre Gasly is a French Formula 1 driver racing for Alpine."
+},
+
+"Franco Colapinto":{
+    team:"Alpine",
+    country:"Argentina",
+    number:"43",
+    text:"Franco Colapinto is an Argentine Formula 1 driver competing for Alpine."
+},
+
+"Esteban Ocon":{
+    team:"Haas",
+    country:"France",
+    number:"31",
+    text:"Esteban Ocon is a French Formula 1 driver racing for Haas."
+},
+
+"Oliver Bearman":{
+    team:"Haas",
+    country:"United Kingdom",
+    number:"87",
+    text:"Oliver Bearman is a British Formula 1 driver competing for Haas."
+},
+
+"Nico Hulkenberg":{
+    team:"Audi",
+    country:"Germany",
+    number:"27",
+    text:"Nico Hulkenberg is a German Formula 1 driver with extensive Grand Prix experience."
+},
+
+"Gabriel Bortoleto":{
+    team:"Audi",
+    country:"Brazil",
+    number:"05",
+    text:"Gabriel Bortoleto is a Brazilian Formula 1 driver racing for Audi."
+},
+
+"Liam Lawson":{
+    team:"Racing Bulls",
+    country:"New Zealand",
+    number:"30",
+    text:"Liam Lawson is a New Zealand Formula 1 driver competing for Racing Bulls."
+},
+
+"Arvid Lindblad":{
+    team:"Racing Bulls",
+    country:"United Kingdom",
+    number:"41",
+    text:"Arvid Lindblad competes for Racing Bulls."
+},
+
+"Sergio Perez":{
+    team:"Cadillac",
+    country:"Mexico",
+    number:"11",
+    text:"Sergio Perez is a Mexican Formula 1 driver with extensive Grand Prix experience."
+},
+
+"Valtteri Bottas":{
+    team:"Cadillac",
+    country:"Finland",
+    number:"77",
+    text:"Valtteri Bottas is a Finnish Formula 1 driver and former Mercedes race winner."
+}
+
+};
+
+
+function openDriver(name){
+
+    const d=driverData[name];
+
+    if(!d)return;
+
+
+    document.getElementById("modalContent").innerHTML=`
+
+        <div class="section-label">
+            DRIVER PROFILE
+        </div>
+
+        <h2>${name}</h2>
+
+        <p>
+            ${d.text}
+        </p>
+
+        <div class="race-info"
+             style="margin-top:30px;">
+
+            <div class="info-box">
+                <small>TEAM</small>
+                <strong>${d.team}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>COUNTRY</small>
+                <strong>${d.country}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>RACE NUMBER</small>
+                <strong>${d.number}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>PROFILE</small>
+                <strong>ACTIVE DRIVER</strong>
+            </div>
+
+        </div>
+
+        <button class="primary-btn"
+                style="margin-top:30px;"
+                onclick="openPortal('analytics')">
+
+            VIEW DRIVER ANALYTICS
+
+        </button>
+
+    `;
+
+    document.getElementById("infoModal")
+        .classList.add("active");
+
+}
+
+
+/* =========================================================
+   TEAM DATA
+========================================================= */
+
+const teams={
+
+"Mercedes":{
+    drivers:"George Russell • Kimi Antonelli",
+    power:"Mercedes",
+    principal:"Toto Wolff"
+},
+
+"Ferrari":{
+    drivers:"Charles Leclerc • Lewis Hamilton",
+    power:"Ferrari",
+    principal:"Fred Vasseur"
+},
+
+"McLaren":{
+    drivers:"Lando Norris • Oscar Piastri",
+    power:"Mercedes",
+    principal:"Andrea Stella"
+},
+
+"Red Bull Racing":{
+    drivers:"Max Verstappen • Isack Hadjar",
+    power:"Red Bull Ford",
+    principal:"Laurent Mekies"
+},
+
+"Racing Bulls":{
+    drivers:"Liam Lawson • Arvid Lindblad",
+    power:"Red Bull Ford",
+    principal:"Alan Permane"
+},
+
+"Alpine":{
+    drivers:"Pierre Gasly • Franco Colapinto",
+    power:"Mercedes",
+    principal:"Steve Nielsen"
+},
+
+"Haas":{
+    drivers:"Esteban Ocon • Oliver Bearman",
+    power:"Ferrari",
+    principal:"Ayao Komatsu"
+},
+
+"Audi":{
+    drivers:"Nico Hulkenberg • Gabriel Bortoleto",
+    power:"Audi",
+    principal:"Jonathan Wheatley"
+},
+
+"Williams":{
+    drivers:"Carlos Sainz • Alexander Albon",
+    power:"Mercedes",
+    principal:"James Vowles"
+},
+
+"Aston Martin":{
+    drivers:"Fernando Alonso • Lance Stroll",
+    power:"Honda",
+    principal:"Adrian Newey"
+},
+
+"Cadillac":{
+    drivers:"Sergio Perez • Valtteri Bottas",
+    power:"Ferrari",
+    principal:"Graeme Lowdon"
+}
+
+};
+
+
+function openTeam(name){
+
+    const t=teams[name];
+
+    document.getElementById("modalContent").innerHTML=`
+
+        <div class="section-label">
+            CONSTRUCTOR PROFILE
+        </div>
+
+        <h2>${name}</h2>
+
+        <p>
+            Explore the ${name} Formula 1 team,
+            its current drivers, power unit and management structure.
+        </p>
+
+        <div class="race-info"
+             style="margin-top:30px;">
+
+            <div class="info-box">
+                <small>DRIVERS</small>
+                <strong>${t.drivers}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>POWER UNIT</small>
+                <strong>${t.power}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>TEAM PRINCIPAL</small>
+                <strong>${t.principal}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>STATUS</small>
+                <strong>2026 GRID</strong>
+            </div>
+
+        </div>
+
+        <button class="primary-btn"
+                style="margin-top:30px;"
+                onclick="openPortal('analytics')">
+
+            TEAM ANALYTICS
+
+        </button>
+
+    `;
+
+    document.getElementById("infoModal")
+        .classList.add("active");
+
+}
+
+
+/* =========================================================
+   CAR MODAL
+========================================================= */
+
+function openCar(name){
+
+    document.getElementById("modalContent").innerHTML=`
+
+        <div class="section-label">
+            RACING MACHINE
+        </div>
+
+        <h2>${name}</h2>
+
+        <p>
+            Explore engineering, aerodynamics,
+            power unit technology and race setup
+            associated with the ${name} Formula 1 operation.
+        </p>
+
+        <div class="race-info"
+             style="margin-top:30px;">
+
+            <div class="info-box">
+                <small>CATEGORY</small>
+                <strong>Formula 1</strong>
+            </div>
+
+            <div class="info-box">
+                <small>ENGINEERING</small>
+                <strong>Advanced Hybrid</strong>
+            </div>
+
+            <div class="info-box">
+                <small>AERODYNAMICS</small>
+                <strong>Ground Effect</strong>
+            </div>
+
+            <div class="info-box">
+                <small>DATA</small>
+                <strong>Live Telemetry</strong>
+            </div>
+
+        </div>
+
+        <button class="primary-btn"
+                style="margin-top:30px;"
+                onclick="openPortal('technology')">
+
+            EXPLORE TECHNOLOGY
+
+        </button>
+
+    `;
+
+    document.getElementById("infoModal")
+        .classList.add("active");
+
+}
+
+
+/* =========================================================
+   RACE MODAL
+========================================================= */
+
+function openRace(name){
+
+    document.getElementById("modalContent").innerHTML=`
+
+        <div class="section-label">
+            GRAND PRIX
+        </div>
+
+        <h2>${name}</h2>
+
+        <p>
+            Explore this Grand Prix through the F1
+            race management interface.
+        </p>
+
+        <div class="race-info"
+             style="margin-top:30px;">
+
+            <div class="info-box">
+                <small>EVENT</small>
+                <strong>${name}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>SESSION</small>
+                <strong>Race Weekend</strong>
+            </div>
+
+            <div class="info-box">
+                <small>MANAGEMENT</small>
+                <strong>Race Control</strong>
+            </div>
+
+            <div class="info-box">
+                <small>ANALYSIS</small>
+                <strong>Telemetry + Strategy</strong>
+            </div>
+
+        </div>
+
+        <button class="primary-btn"
+                style="margin-top:30px;"
+                onclick="openPortal('strategy')">
+
+            OPEN RACE STRATEGY
+
+        </button>
+
+    `;
+
+    document.getElementById("infoModal")
+        .classList.add("active");
+
+}
+
+
+/* =========================================================
+   CLOSE MODAL
+========================================================= */
+
+function closeModal(){
+
+    document.getElementById("infoModal")
+        .classList.remove("active");
+
+}
+
+
+/* =========================================================
+   INTERNAL PORTALS
+========================================================= */
+
+function openPortal(type){
+
+    closeModal();
+    closeLogin();
+    closeRegister();
+
+    const portal=
+        document.getElementById("portal");
+
+    const content=
+        document.getElementById("portalContent");
+
+
+    let html="";
+
+
+    if(type==="drivers"){
+
+        html=`
+
+            <div class="section-label">
+                DRIVER CENTER
+            </div>
+
+            <h1>
+                DRIVER <span>DATABASE</span>
+            </h1>
+
+            <p>
+                The driver database contains race drivers,
+                nationalities, teams, numbers and performance
+                information.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>22 Drivers</h3>
+                    <p>
+                        Current Formula 1 race grid.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Driver Numbers</h3>
+                    <p>
+                        Permanent racing numbers identify each driver.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Performance</h3>
+                    <p>
+                        Points, positions and race records
+                        can be managed through the database.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="teams"){
+
+        html=`
+
+            <div class="section-label">
+                CONSTRUCTOR CENTER
+            </div>
+
+            <h1>
+                TEAM <span>DATABASE</span>
+            </h1>
+
+            <p>
+                Manage constructors, drivers, power units,
+                team principals and championship information.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>11 Teams</h3>
+                    <p>
+                        The current championship grid contains
+                        11 constructors.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Power Units</h3>
+                    <p>
+                        Mercedes, Ferrari, Red Bull Ford,
+                        Honda and Audi power-unit programs.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Team Management</h3>
+                    <p>
+                        Team principals coordinate sporting
+                        and operational activities.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="races"){
+
+        html=`
+
+            <div class="section-label">
+                RACE CONTROL
+            </div>
+
+            <h1>
+                GRAND <span>PRIX</span>
+            </h1>
+
+            <p>
+                Race control brings together circuit,
+                session, strategy, timing and telemetry information.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>Race Weekend</h3>
+                    <p>
+                        Practice, qualifying, sprint and race
+                        sessions can be organized.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Strategy</h3>
+                    <p>
+                        Teams monitor tyre wear, weather,
+                        fuel and pit-stop windows.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Timing</h3>
+                    <p>
+                        Lap times, sectors and race positions
+                        form a central part of race management.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="technology"){
+
+        html=`
+
+            <div class="section-label">
+                TECHNOLOGY LAB
+            </div>
+
+            <h1>
+                F1 <span>TECHNOLOGY</span>
+            </h1>
+
+            <p>
+                Modern Formula 1 combines aerodynamics,
+                hybrid power, simulation, telemetry,
+                advanced materials and data science.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>Aerodynamics</h3>
+                    <p>
+                        Wings, floor geometry and airflow
+                        are developed to balance downforce and drag.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Hybrid Power</h3>
+                    <p>
+                        Modern F1 power units combine combustion
+                        and electrical energy systems.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Simulation</h3>
+                    <p>
+                        Teams use simulations and modelling
+                        to prepare cars and strategies.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Telemetry</h3>
+                    <p>
+                        Thousands of data points can be monitored
+                        during a session.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="aerodynamics"){
+
+        html=`
+
+            <div class="section-label">
+                ENGINEERING
+            </div>
+
+            <h1>
+                AERO <span>LAB</span>
+            </h1>
+
+            <p>
+                Aerodynamics determines how efficiently an F1 car
+                generates downforce while controlling drag.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>Front Wing</h3>
+                    <p>
+                        Controls airflow around the front of the car.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Floor</h3>
+                    <p>
+                        Ground-effect aerodynamic systems generate
+                        downforce beneath the car.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Rear Wing</h3>
+                    <p>
+                        Balances downforce and straight-line efficiency.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="powerunit"){
+
+        html=`
+
+            <div class="section-label">
+                POWER SYSTEMS
+            </div>
+
+            <h1>
+                POWER <span>UNIT</span>
+            </h1>
+
+            <p>
+                Formula 1 uses sophisticated hybrid power-unit
+                technology combining combustion and electrical systems.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>ICE</h3>
+                    <p>
+                        Internal combustion engine.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Energy Recovery</h3>
+                    <p>
+                        Electrical systems recover and deploy energy.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Battery</h3>
+                    <p>
+                        Stores electrical energy for deployment.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="strategy"){
+
+        html=`
+
+            <div class="section-label">
+                RACE ENGINEERING
+            </div>
+
+            <h1>
+                RACE <span>STRATEGY</span>
+            </h1>
+
+            <p>
+                Race strategy combines tyre performance,
+                pit-stop timing, weather, traffic and
+                competitor behaviour.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>Tyres</h3>
+                    <p>
+                        Teams evaluate tyre degradation and compound choice.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Pit Stops</h3>
+                    <p>
+                        Pit windows are planned using race simulations.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Weather</h3>
+                    <p>
+                        Weather forecasts can change the entire strategy.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="telemetry"){
+
+        html=`
+
+            <div class="section-label">
+                DATA SYSTEM
+            </div>
+
+            <h1>
+                LIVE <span>TELEMETRY</span>
+            </h1>
+
+            <p>
+                Telemetry allows teams to monitor car performance,
+                driver inputs and system information.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>Lap Time</h3>
+                    <p>
+                        Sector and lap timing data helps teams
+                        identify performance differences.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Engine Data</h3>
+                    <p>
+                        Power-unit parameters are continuously monitored.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Tyre Data</h3>
+                    <p>
+                        Temperature and degradation information
+                        influences race strategy.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="database"){
+
+        html=`
+
+            <div class="section-label">
+                DATABASE TECHNOLOGY
+            </div>
+
+            <h1>
+                F1 <span>DATABASE</span>
+            </h1>
+
+            <p>
+                This Formula 1 Management System can be designed
+                around a relational database for storing structured
+                racing information.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>Driver Table</h3>
+                    <p>
+                        Driver ID, name, nationality, team and
+                        race number.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Team Table</h3>
+                    <p>
+                        Team ID, constructor name, principal
+                        and power unit.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Race Table</h3>
+                    <p>
+                        Race ID, circuit, location, date and
+                        championship round.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Results Table</h3>
+                    <p>
+                        Driver results, positions, points,
+                        fastest laps and status.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="analytics"){
+
+        html=`
+
+            <div class="section-label">
+                DATA ANALYTICS
+            </div>
+
+            <h1>
+                F1 <span>ANALYTICS</span>
+            </h1>
+
+            <p>
+                Analyze championship performance using driver,
+                team, race and telemetry datasets.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>Driver Performance</h3>
+                    <p>
+                        Compare points, podiums, qualifying
+                        and race results.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Team Performance</h3>
+                    <p>
+                        Compare constructors using points,
+                        race finishes and reliability.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Race Analysis</h3>
+                    <p>
+                        Analyze lap times, pit stops and
+                        strategy decisions.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="history"){
+
+        html=`
+
+            <div class="section-label">
+                FORMULA ONE
+            </div>
+
+            <h1>
+                F1 <span>HISTORY</span>
+            </h1>
+
+            <p>
+                Formula 1 has evolved from traditional Grand Prix
+                racing into a highly advanced global motorsport.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card">
+                    <h3>1950</h3>
+                    <p>
+                        First official World Championship season.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Turbo Era</h3>
+                    <p>
+                        Turbocharged engines transformed
+                        Formula 1 engineering.
+                    </p>
+                </div>
+
+                <div class="portal-info-card">
+                    <h3>Hybrid Era</h3>
+                    <p>
+                        Hybrid power transformed modern F1.
+                    </p>
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    else if(type==="teamprincipal"){
+
+        html=`
+
+            <div class="section-label">
+                MANAGEMENT
+            </div>
+
+            <h1>
+                TEAM <span>PRINCIPAL</span>
+            </h1>
+
+            <p>
+                The team principal provides leadership across
+                sporting, technical and operational activities.
+            </p>
+
+        `;
+
+    }
+
+
+    else if(type==="engineer"){
+
+        html=`
+
+            <div class="section-label">
+                ENGINEERING
+            </div>
+
+            <h1>
+                RACE <span>ENGINEER</span>
+            </h1>
+
+            <p>
+                The race engineer communicates with the driver,
+                manages setup information and helps interpret
+                performance data during sessions.
+            </p>
+
+        `;
+
+    }
+
+
+    else if(type==="data"){
+
+        html=`
+
+            <div class="section-label">
+                ANALYTICS
+            </div>
+
+            <h1>
+                DATA <span>ANALYST</span>
+            </h1>
+
+            <p>
+                Data analysts transform telemetry and race data
+                into useful performance insights for engineers
+                and strategists.
+            </p>
+
+        `;
+
+    }
+
+
+    else if(type==="dashboard"){
+
+        html=`
+
+            <div class="section-label">
+                SECURE ACCESS
+            </div>
+
+            <h1>
+                MANAGEMENT <span>DASHBOARD</span>
+            </h1>
+
+            <p>
+                Welcome to the F1 Racing Management dashboard.
+                Select a module below.
+            </p>
+
+            <div class="portal-cards">
+
+                <div class="portal-info-card"
+                     onclick="openPortal('drivers')">
+
+                    <h3>Driver Management</h3>
+
+                    <p>
+                        Manage driver information.
+                    </p>
+
+                </div>
+
+                <div class="portal-info-card"
+                     onclick="openPortal('teams')">
+
+                    <h3>Team Management</h3>
+
+                    <p>
+                        Manage constructors and teams.
+                    </p>
+
+                </div>
+
+                <div class="portal-info-card"
+                     onclick="openPortal('races')">
+
+                    <h3>Race Management</h3>
+
+                    <p>
+                        Manage Grand Prix information.
+                    </p>
+
+                </div>
+
+                <div class="portal-info-card"
+                     onclick="openPortal('analytics')">
+
+                    <h3>Analytics</h3>
+
+                    <p>
+                        Analyze championship data.
+                    </p>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    content.innerHTML=html;
+
+    portal.classList.add("active");
+
+    document.body.style.overflow="hidden";
+
+}
+
+
+function closePortal(){
+
+    document.getElementById("portal")
+        .classList.remove("active");
+
+    document.body.style.overflow="auto";
+
+}
+
+
+/* =========================================================
+   CHATBOT
+========================================================= */
+
+function toggleChat(){
+    const box=document.getElementById("chatBox");
+    const isOpen=box.classList.toggle("active");
+    box.setAttribute("aria-hidden",String(!isOpen));
+    document.querySelector(".chat-button").setAttribute("aria-expanded",String(isOpen));
+    if(isOpen) document.getElementById("chatInput").focus();
+}
+
+function sendPrompt(prompt){
+    document.getElementById("chatInput").value=prompt;
+    sendMessage();
+}
+
+
+function addMessage(text,type){
+
+    const messages=
+        document.getElementById("chatMessages");
+
+    const div=
+        document.createElement("div");
+
+    div.className=
+        "message "+type;
+
+    div.innerText=text;
+
+    messages.appendChild(div);
+
+    messages.scrollTop=
+        messages.scrollHeight;
+
+}
+
+
+function sendMessage(){
+
+    const input=
+        document.getElementById("chatInput");
+
+    const question=
+        input.value.trim();
+
+    if(question==="")return;
+
+    addMessage(question,"user");
+
+    input.value="";
+
+
+    setTimeout(function(){
+
+        const q=question.toLowerCase();
+
+        let answer=
+            "I can help with drivers, teams, race strategy, circuits, F1 technology, FormulaDays bookings and the T-shirt shop. Try asking about one of those topics.";
+
+
+        if(q.includes("hamilton")){
+
+            answer=
+                "Lewis Hamilton is a seven-time Formula 1 World Champion and currently races for Ferrari.";
+
+        }
+
+        else if(q.includes("verstappen")){
+
+            answer=
+                "Max Verstappen is a multiple World Champion and currently drives for Red Bull Racing.";
+
+        }
+
+        else if(q.includes("norris")){
+
+            answer=
+                "Lando Norris races for McLaren and uses car number 1.";
+
+        }
+
+        else if(q.includes("piastri")){
+
+            answer=
+                "Oscar Piastri is an Australian driver racing for McLaren with number 81.";
+
+        }
+
+        else if(q.includes("leclerc")){
+
+            answer=
+                "Charles Leclerc is a Ferrari driver from Monaco and uses number 16.";
+
+        }
+
+        else if(q.includes("alonso")){
+
+            answer=
+                "Fernando Alonso is a two-time World Champion and races for Aston Martin.";
+
+        }
+
+        else if(q.includes("ferrari")){
+
+            answer=
+                "Ferrari's 2026 drivers are Charles Leclerc and Lewis Hamilton.";
+
+        }
+
+        else if(q.includes("mclaren")){
+
+            answer=
+                "McLaren's 2026 drivers are Lando Norris and Oscar Piastri.";
+
+        }
+
+        else if(q.includes("mercedes")){
+
+            answer=
+                "Mercedes' 2026 drivers are George Russell and Kimi Antonelli.";
+
+        }
+
+        else if(q.includes("red bull")){
+
+            answer=
+                "Red Bull Racing's 2026 drivers are Max Verstappen and Isack Hadjar.";
+
+        }
+
+        else if(q.includes("team")){
+
+            answer=
+                "The current F1 grid contains 11 teams in the 2026 championship.";
+
+        }
+
+        else if(q.includes("driver")){
+
+            answer=
+                "The current 2026 race grid contains 22 drivers.";
+
+        }
+
+        else if(q.includes("history")){
+
+            answer=
+                "The Formula One World Championship began in 1950 and has evolved through major aerodynamic, engine and hybrid technology eras.";
+
+        }
+
+        else if(q.includes("strategy")){
+
+            answer=
+                "F1 race strategy considers tyres, pit stops, weather, traffic, safety cars and competitor behaviour.";
+
+        }
+
+        else if(q.includes("technology")){
+
+            answer=
+                "F1 technology includes aerodynamics, hybrid power units, telemetry, simulation and advanced materials.";
+
+        }
+
+        else if(q.includes("database")){
+
+            answer=
+                "An F1 database can contain Driver, Team, Race, Circuit, Result and Championship tables connected through primary and foreign keys.";
+
+        }
+
+        else if(q.includes("pit stop") || q.includes("tyre") || q.includes("tire") || q.includes("strategy")){
+            answer="Race strategy balances tyre life, pace, traffic, weather and pit-stop timing. Teams model several scenarios, then adapt as safety cars or changing conditions alter the picture.";
+        }
+
+        else if(q.includes("technology") || q.includes("drs") || q.includes("aero") || q.includes("hybrid")){
+            answer="Modern F1 combines aerodynamic design, hybrid power units, advanced materials and live telemetry. Engineers use simulation and track data to tune the car and understand performance.";
+        }
+
+        else if(q.includes("circuit") || q.includes("track") || q.includes("calendar") || q.includes("race")){
+            answer="A Grand Prix weekend typically includes practice, qualifying and the race, with sprint formats at selected events. Circuit layout, weather and tyre characteristics all shape the weekend.";
+        }
+
+        else if(q.includes("booking") || q.includes("kart")){
+            answer="You can book and manage go-kart sessions from the member dashboard. Sign in or create an account, then open Go-Kart Bookings to get started.";
+        }
+
+        else if(q.includes("shirt") || q.includes("shop") || q.includes("order")){
+            answer="The member dashboard includes a demo F1 T-shirt shop. Sign in to browse and manage orders; demo orders do not charge a payment method.";
+        }
+
+        addMessage(answer,"bot");
+
+    },500);
+
+}
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+function showToast(message){
+
+    const toast=
+        document.getElementById("toast");
+
+    toast.innerText=message;
+
+    toast.classList.add("show");
+
+    setTimeout(function(){
+
+        toast.classList.remove("show");
+
+    },3000);
+
+}
+
+
+/* =========================================================
+   CLOSE MODALS WHEN CLICKING OUTSIDE
+========================================================= */
+
+window.addEventListener("click",function(event){
+
+    const info=
+        document.getElementById("infoModal");
+
+    const login=
+        document.getElementById("loginModal");
+
+    const register=
+        document.getElementById("registerModal");
+
+
+    if(event.target===info){
+
+        closeModal();
+
+    }
+
+
+    if(event.target===login){
+
+        closeLogin();
+
+    }
+
+
+    if(event.target===register){
+
+        closeRegister();
+
+    }
+
+});
+
+
+/* =========================================================
+   ESCAPE KEY
+========================================================= */
+
+document.addEventListener("keydown",function(event){
+
+    if(event.key==="Escape"){
+
+        closeModal();
+        closeLogin();
+        closeRegister();
+        closePortal();
+
+    }
+
+});
+
+{% if show_register %}
+window.addEventListener("load", function () {
+    openRegister();
+});
+{% elif show_login or login_error %}
+window.addEventListener("load", function () {
+    openLogin();
+});
+{% endif %}
+
+</script>
+
+</body>
+</html>
